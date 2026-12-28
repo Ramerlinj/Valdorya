@@ -15,6 +15,9 @@ const TRAIN_SWAY_ROLL_RADIANS: float = 0.012
 const INTERACTION_REACH_OFFSET: Vector3 = Vector3(0.0, -0.02, -0.16)
 const INTERACTION_REACH_DURATION: float = 0.1
 const INTERACTION_RETURN_DURATION: float = 0.14
+const TRAIN_CONTROL_LOCAL_MIN_Z: float = -15.5
+const TRAIN_CONTROL_LOCAL_MAX_Z: float = -12.5
+const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 
 @export_range(0.5, 8.0, 0.1) var movement_speed: float = 4.5
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
@@ -24,7 +27,9 @@ const INTERACTION_RETURN_DURATION: float = 0.14
 @export var interaction_ray: RayCast3D
 @export var interaction_tool: Node3D
 @export var interaction_prompt: Label
+@export var train_speed_label: Label
 @export var pause_menu: PrototypePauseMenu
+@export var train_motion: PrototypeTrainMotion
 
 var _camera_pitch: float = 0.0
 var _current_interactable: Interactable = null
@@ -42,10 +47,11 @@ func _ready() -> void:
 		or not is_instance_valid(interaction_ray)
 		or not is_instance_valid(interaction_tool)
 		or not is_instance_valid(interaction_prompt)
+		or not is_instance_valid(train_speed_label)
 		or not is_instance_valid(pause_menu)
 	):
 		push_error(
-			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, and PauseMenu references."
+			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, SpeedLabel, and PauseMenu references."
 		)
 		set_process(false)
 		set_physics_process(false)
@@ -62,6 +68,9 @@ func _ready() -> void:
 	train_sway_enabled = pause_menu.is_sway_enabled()
 	_head_rest_position = head.position
 	_head_rest_roll = head.rotation.z
+	if is_instance_valid(train_motion):
+		train_motion.travel_speed_changed.connect(_on_train_speed_changed)
+		_on_train_speed_changed(train_motion.travel_speed)
 
 
 func _process(delta: float) -> void:
@@ -77,8 +86,26 @@ func _update_interaction_target() -> void:
 	if collider is Interactable:
 		_current_interactable = collider as Interactable
 		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
+	elif _is_near_driver_controls():
+		interaction_prompt.text = "[R] Aumentar marcha · [F] Freno de servicio"
 	else:
 		interaction_prompt.text = ""
+
+
+func _on_train_speed_changed(speed: float) -> void:
+	train_speed_label.text = "Velocidad: %.1f m/s" % speed
+
+
+func _is_near_driver_controls() -> bool:
+	if not is_instance_valid(train_motion):
+		return false
+
+	var train_local_position: Vector3 = train_motion.to_local(global_position)
+	return (
+		absf(train_local_position.x) <= TRAIN_CONTROL_MAX_LOCAL_X
+		and train_local_position.z >= TRAIN_CONTROL_LOCAL_MIN_Z
+		and train_local_position.z <= TRAIN_CONTROL_LOCAL_MAX_Z
+	)
 
 
 func _update_train_sway(delta: float) -> void:
@@ -186,6 +213,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif (
+		event.is_action_pressed(&"train_throttle_up")
+		and not event.is_echo()
+		and _is_near_driver_controls()
+	):
+		train_motion.increase_target_speed()
+		get_viewport().set_input_as_handled()
+	elif (
+		event.is_action_pressed(&"train_service_brake")
+		and not event.is_echo()
+		and _is_near_driver_controls()
+	):
+		train_motion.apply_service_brake()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact"):
 		_interact_with_target()
 	elif event is InputEventMouseMotion:

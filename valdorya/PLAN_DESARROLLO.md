@@ -185,7 +185,9 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [ ] Implementar avance híbrido: el tren sigue la ruta y la tripulación controla velocidad y
   freno.
 - [ ] Añadir freno seguro de estación.
-- [ ] Añadir indicador de velocidad y tablero funcional mínimo.
+- [x] Añadir indicador de velocidad en el HUD y controles contextuales de aceleración/freno de
+  servicio desde la cabina.
+- [ ] Añadir un tablero funcional mínimo en la consola.
 - [ ] Dividir la vía en tramos para saber si están libres u ocupados.
 - [ ] Añadir semáforos verde/amarillo/rojo, acompañados por iconos y avisos sonoros.
 - [ ] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
@@ -202,8 +204,12 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 blockout de locomotora. Incluye una abertura con colisión en el tabique, piso y paredes de cabina,
 parabrisas, consola y una silueta exterior sencilla con ruedas. Se validó la escena y una prueba de
 movimiento confirma que el jugador cruza en ambos sentidos mientras el tren avanza, permanece sobre
-el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. La consola aún es
-decorativa; la ruta, aceleración/freno y tablero funcional siguen pendientes.
+el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. R aumenta la velocidad
+objetivo en pasos de 0,6 m/s (hasta 6 m/s) y F solicita un freno de servicio gradual; ambos controles
+solo responden cerca de la consola y el HUD muestra la velocidad actual. Se comprobó el control
+contextual, la aceleración/frenada, el límite de velocidad y la actualización del HUD. La consola aún
+es decorativa y los controles son de teclado; siguen pendientes la ruta, el freno seguro de estación
+y un tablero funcional integrado.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
