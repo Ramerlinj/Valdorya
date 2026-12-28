@@ -180,7 +180,7 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 
 ### Hito 3 — Tren, cabina y operación ferroviaria (prioridad individual)
 
-- [ ] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
+- [x] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
 - [ ] Definir el recorrido del tren con puntos de ruta y estaciones.
 - [ ] Implementar avance híbrido: el tren sigue la ruta y la tripulación controla velocidad y
   freno.
@@ -197,6 +197,13 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [ ] Al descarrilar, reiniciar desde la última estación.
 - [ ] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
   antes de medirlas.
+
+**Progreso:** el vagón de pasajeros ya conecta con una cabina de conducción transitable en el
+blockout de locomotora. Incluye una abertura con colisión en el tabique, piso y paredes de cabina,
+parabrisas, consola y una silueta exterior sencilla con ruedas. Se validó la escena y una prueba de
+movimiento confirma que el jugador cruza en ambos sentidos mientras el tren avanza, permanece sobre
+el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. La consola aún es
+decorativa; la ruta, aceleración/freno y tablero funcional siguen pendientes.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
