@@ -39,8 +39,10 @@ ojo.
 - [ ] Confirmar la conexión con Blender MCP y probar una exportación sencilla a `.glb`.
 - [ ] Revisar sensibilidad del ratón y comodidad en una prueba manual con ventana.
 
-> **Nota de alcance:** existe ya un blockout jugable del vagón, sin modelos finales ni
-> multijugador. El prototipo se ejecuta en Godot 4.8 y mantiene Forward Plus y Jolt existentes.
+> **Nota de alcance:** la prioridad actual es completar el prototipo para un jugador. La integración
+> multijugador se pospone para más adelante; el trabajo ENet experimental se conserva fuera de
+> `main`. El blockout del vagón no tiene modelos finales. El proyecto usa Godot 4.8, Forward Plus y
+> Jolt.
 
 ## 2. Equipo de desarrollo y revisión
 
@@ -98,10 +100,10 @@ desprendimientos se incorporarán después, cuando los controles ya se entiendan
 
 - [ ] Mantener `../HISTORIA_BASE.md` como referencia narrativa.
 - [ ] Probar movimiento, escala e interacción con bloques simples antes de producir arte final.
-- [ ] Sincronizar en red los sistemas importantes desde el prototipo; no añadir multijugador al
-  final.
-- [ ] Mantener la simulación del tren bajo una autoridad clara en la partida para que todos
-  vean la misma velocidad, señales, puertas y averías.
+- [ ] Completar primero el bucle principal en modo individual; diseñar los sistemas de forma que
+  puedan sincronizarse cuando se retome el multijugador, sin introducir ahora una dependencia de red.
+- [ ] Al retomar el multijugador, mantener la simulación del tren bajo una autoridad clara para que
+  todos vean la misma velocidad, señales, puertas y averías.
 - [ ] Evitar que una avería, falta de dinero o tarea de rol bloquee la campaña.
 - [ ] Enseñar cada peligro con aviso antes de usarlo como prueba.
 - [ ] Revisar visualmente los modelos en Blender y dentro de Godot; no dar un asset por terminado
@@ -154,7 +156,11 @@ ajuste, aparición/desaparición de la herramienta e interacción. Se añadieron
 postes luminosos estáticos como primera referencia exterior; dos capturas confirman que los postes
 pasan por las ventanas mientras avanza el vagón.
 
-### Hito 2 — Prueba temprana de multijugador
+### Hito 2 — Prueba temprana de multijugador (pospuesto)
+
+**Estado:** pospuesto por decisión del usuario hasta que el prototipo individual tenga un recorrido
+jugable. El prototipo ENet experimental se conserva en la rama local `wip/multiplayer-hito2` y no
+forma parte de `main`; no se considera un hito terminado ni publicado.
 
 - [ ] Crear una partida de prueba con un anfitrión y un cliente.
 - [ ] Replicar posición y orientación de los jugadores.
@@ -172,7 +178,7 @@ un control cuyo resultado se sincroniza.
 sesiones públicas por Internet podría hacer falta resolver lobby, relay o alojamiento. No se
 elegirá ni instalará un servicio externo hasta probar el prototipo y acordar la necesidad.
 
-### Hito 3 — Tren, cabina y operación ferroviaria
+### Hito 3 — Tren, cabina y operación ferroviaria (prioridad individual)
 
 - [ ] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
 - [ ] Definir el recorrido del tren con puntos de ruta y estaciones.
