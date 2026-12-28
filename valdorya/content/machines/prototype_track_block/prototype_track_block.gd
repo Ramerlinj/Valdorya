@@ -5,15 +5,33 @@ class_name PrototypeTrackBlock
 ## Represents a route-distance section and its occupancy signal.
 
 signal occupancy_changed(block_name: StringName, is_occupied: bool)
+signal aspect_changed(block_name: StringName, aspect: SignalAspect)
+
+enum SignalAspect {
+	RED,
+	YELLOW,
+	GREEN,
+}
+
+const STOP_ALERT_STREAM: AudioStream = preload(
+	"res://content/machines/prototype_track_block/sounds/signal_stop.wav"
+)
+const CAUTION_ALERT_STREAM: AudioStream = preload(
+	"res://content/machines/prototype_track_block/sounds/signal_caution.wav"
+)
 
 @export_range(0.0, 1000.0, 0.1) var start_route_distance: float = 0.0
 @export_range(0.0, 1000.0, 0.1) var end_route_distance: float = 10.0
-@export var occupied_lamp: MeshInstance3D
-@export var clear_lamp: MeshInstance3D
-@export var occupied_light: OmniLight3D
-@export var clear_light: OmniLight3D
+@export var red_lamp: MeshInstance3D
+@export var yellow_lamp: MeshInstance3D
+@export var green_lamp: MeshInstance3D
+@export var red_light: OmniLight3D
+@export var yellow_light: OmniLight3D
+@export var green_light: OmniLight3D
+@export var aspect_audio_player: AudioStreamPlayer3D
 
 var is_occupied: bool = false
+var signal_aspect: SignalAspect = SignalAspect.RED
 var _invalid_interval_reported: bool = false
 
 
@@ -23,6 +41,28 @@ func _ready() -> void:
 		return
 
 	_update_signal_visuals()
+
+
+## Chooses red for an occupied block, yellow before an occupied block, or green otherwise.
+func update_signal_aspect(next_block_occupied: bool, play_alert: bool = true) -> void:
+	var next_aspect: SignalAspect = SignalAspect.GREEN
+	if is_occupied:
+		next_aspect = SignalAspect.RED
+	elif next_block_occupied:
+		next_aspect = SignalAspect.YELLOW
+	set_signal_aspect(next_aspect, play_alert)
+
+
+## Changes the visible aspect and plays its alert when entering a warning aspect.
+func set_signal_aspect(aspect: SignalAspect, play_alert: bool = true) -> void:
+	if aspect == signal_aspect:
+		return
+
+	signal_aspect = aspect
+	_update_signal_visuals()
+	aspect_changed.emit(StringName(name), signal_aspect)
+	if play_alert:
+		_play_aspect_alert()
 
 
 ## Updates occupancy when the train footprint intersects this block.
@@ -55,17 +95,36 @@ func _mark_invalid_interval(emit_change: bool) -> void:
 		return
 
 	is_occupied = true
+	set_signal_aspect(SignalAspect.RED, emit_change)
 	_update_signal_visuals()
 	if emit_change:
 		occupancy_changed.emit(StringName(name), is_occupied)
 
 
 func _update_signal_visuals() -> void:
-	if is_instance_valid(occupied_lamp):
-		occupied_lamp.visible = is_occupied
-	if is_instance_valid(clear_lamp):
-		clear_lamp.visible = not is_occupied
-	if is_instance_valid(occupied_light):
-		occupied_light.visible = is_occupied
-	if is_instance_valid(clear_light):
-		clear_light.visible = not is_occupied
+	if is_instance_valid(red_lamp):
+		red_lamp.visible = signal_aspect == SignalAspect.RED
+	if is_instance_valid(yellow_lamp):
+		yellow_lamp.visible = signal_aspect == SignalAspect.YELLOW
+	if is_instance_valid(green_lamp):
+		green_lamp.visible = signal_aspect == SignalAspect.GREEN
+	if is_instance_valid(red_light):
+		red_light.visible = signal_aspect == SignalAspect.RED
+	if is_instance_valid(yellow_light):
+		yellow_light.visible = signal_aspect == SignalAspect.YELLOW
+	if is_instance_valid(green_light):
+		green_light.visible = signal_aspect == SignalAspect.GREEN
+
+
+func _play_aspect_alert() -> void:
+	if not is_instance_valid(aspect_audio_player) or aspect_audio_player.playing:
+		return
+
+	if signal_aspect == SignalAspect.RED:
+		aspect_audio_player.stream = STOP_ALERT_STREAM
+	elif signal_aspect == SignalAspect.YELLOW:
+		aspect_audio_player.stream = CAUTION_ALERT_STREAM
+	else:
+		return
+
+	aspect_audio_player.play()

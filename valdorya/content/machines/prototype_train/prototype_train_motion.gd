@@ -39,6 +39,7 @@ func _ready() -> void:
 		for child: Node in track_blocks_root.get_children():
 			if child is PrototypeTrackBlock:
 				_track_blocks.append(child as PrototypeTrackBlock)
+	_track_blocks.sort_custom(Callable(self, "_compare_track_blocks_by_start_distance"))
 
 	if not is_instance_valid(route_root):
 		_disable_for_invalid_route(
@@ -55,7 +56,14 @@ func _ready() -> void:
 		return
 
 	_set_route_status(_get_route_status())
-	_update_track_block_occupancy()
+	_update_track_block_occupancy(false)
+
+
+func _compare_track_blocks_by_start_distance(
+	first_block: PrototypeTrackBlock,
+	second_block: PrototypeTrackBlock
+) -> bool:
+	return first_block.start_route_distance < second_block.start_route_distance
 
 
 func _disable_for_invalid_route(error_message: String) -> void:
@@ -64,7 +72,7 @@ func _disable_for_invalid_route(error_message: String) -> void:
 	_target_speed = 0.0
 	_speed_control_enabled = true
 	_set_route_status("Ruta no disponible")
-	_update_track_block_occupancy()
+	_update_track_block_occupancy(false)
 	_update_control_panel()
 	set_physics_process(false)
 
@@ -102,11 +110,20 @@ func _physics_process(delta: float) -> void:
 	_update_track_block_occupancy()
 
 
-func _update_track_block_occupancy() -> void:
+func _update_track_block_occupancy(play_alerts: bool = true) -> void:
 	var train_front_distance: float = _route_distance_travelled + TRAIN_FRONT_EXTENT
 	var train_rear_distance: float = _route_distance_travelled - TRAIN_REAR_EXTENT
 	for track_block: PrototypeTrackBlock in _track_blocks:
 		track_block.update_occupancy(train_front_distance, train_rear_distance)
+
+	for block_index: int in range(_track_blocks.size()):
+		var next_block_occupied: bool = false
+		if block_index + 1 < _track_blocks.size():
+			next_block_occupied = _track_blocks[block_index + 1].is_occupied
+		_track_blocks[block_index].update_signal_aspect(
+			next_block_occupied,
+			play_alerts
+		)
 
 
 func _update_route_stop_speed_limit() -> void:
