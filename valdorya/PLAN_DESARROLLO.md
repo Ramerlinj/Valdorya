@@ -32,9 +32,12 @@ ojo.
   excluyen del repositorio.
 - [x] El usuario eligió crear `Ramerlinj/Valdorya` público y autorizó habilitar temporalmente la
   escritura de GitHub.
+- [x] El primer commit validado ya está publicado en la rama `main`; el MCP de escritura volvió a
+  quedar deshabilitado después del envío.
+- [x] Remoto público: [`github.com/Ramerlinj/Valdorya`](https://github.com/Ramerlinj/Valdorya).
+  Commit inicial: `d59878b`.
 - [ ] Confirmar la conexión con Blender MCP y probar una exportación sencilla a `.glb`.
 - [ ] Revisar sensibilidad del ratón y comodidad en una prueba manual con ventana.
-- [ ] Crear el repositorio remoto y subir el primer commit validado.
 
 > **Nota de alcance:** existe ya un blockout jugable del vagón, sin modelos finales ni
 > multijugador. El prototipo se ejecuta en Godot 4.8 y mantiene Forward Plus y Jolt existentes.
@@ -118,7 +121,7 @@ desprendimientos se incorporarán después, cuando los controles ya se entiendan
 - [ ] Confirmar que Godot importa ese `.glb` correctamente.
 - [x] Revisar exclusiones de Git e inicializar el repositorio local en la raíz del espacio de
   trabajo.
-- [ ] Crear y publicar el primer commit del prototipo como respaldo inicial.
+- [x] Crear y publicar el primer commit del prototipo como respaldo inicial.
 
 **Criterio de salida:** Godot abre el proyecto existente; Blender puede exportar un modelo de
 prueba que Godot importa; se conoce cómo ejecutar ambos para validar cambios.
@@ -359,10 +362,8 @@ detallar vagones cuya distribución jugable todavía está cambiando.
 
 ## 8. Instalaciones y herramientas externas
 
-**No hace falta instalar nada más para empezar el prototipo.** El proyecto ya declara Godot 4.8,
-Forward Plus y Jolt; Blender y las skills de diseño forman parte del flujo previsto. Aunque ambas
-aplicaciones están abiertas, los comandos `godot` y `blender` no aparecieron en el `PATH` de esta
-terminal durante la revisión. Conviene localizar sus ejecutables para automatizar validaciones y
+**No hace falta instalar nada más para empezar el prototipo.** El proyecto declara Godot 4.8,
+Forward Plus y Jolt; `godot` y `blender` ya se pueden invocar desde `~/.local/bin`. Sigue pendiente
 confirmar Blender MCP para exportar modelos desde el flujo integrado.
 
 Un servicio externo de lobby/relay solo se evaluará cuando la prueba host/cliente esté lista y
