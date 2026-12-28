@@ -1,0 +1,140 @@
+[gd_scene load_steps=3 format=3 uid="uid://bemhu7cvbibi0"]
+
+[ext_resource type="Script" uid="uid://bno84sb67lpl1" path="res://scenes/ui/pause_menu/pause_menu.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_MenuPanel"]
+bg_color = Color(0.055, 0.07, 0.085, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.7, 0.74, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="PauseMenu" type="Control" node_paths=PackedStringArray("panel_container", "main_page", "settings_page", "resume_button", "settings_button", "settings_back_button", "quit_button", "sway_toggle")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+process_mode = 3
+visible = false
+script = ExtResource("1_script")
+panel_container = NodePath("CenterContainer/MenuPanel")
+main_page = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/MainPage")
+settings_page = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage")
+resume_button = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/MainPage/ResumeButton")
+settings_button = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/MainPage/SettingsButton")
+settings_back_button = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage/BackButton")
+quit_button = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/MainPage/QuitButton")
+sway_toggle = NodePath("CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage/SwayToggle")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.03, 0.78)
+mouse_filter = 0
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="MenuPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_MenuPanel")
+
+[node name="ContentMargin" type="MarginContainer" parent="CenterContainer/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
+
+[node name="Pages" type="Control" parent="CenterContainer/MenuPanel/ContentMargin"]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="MainPage" type="VBoxContainer" parent="CenterContainer/MenuPanel/ContentMargin/Pages"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/MenuPanel/ContentMargin/Pages/MainPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.98, 1)
+theme_override_font_sizes/font_size = 30
+text = "Pausa"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="CenterContainer/MenuPanel/ContentMargin/Pages/MainPage"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Reanudar"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/MenuPanel/ContentMargin/Pages/MainPage"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Configuración"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MenuPanel/ContentMargin/Pages/MainPage"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Salir del juego"
+
+[node name="SettingsPage" type="VBoxContainer" parent="CenterContainer/MenuPanel/ContentMargin/Pages"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.97, 0.98, 1)
+theme_override_font_sizes/font_size = 26
+text = "Configuración"
+horizontal_alignment = 1
+
+[node name="SwayToggle" type="CheckButton" parent="CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 18
+button_pressed = true
+text = "Balanceo de cámara: Activado"
+
+[node name="SwayDescription" type="Label" parent="CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.84, 0.87, 1)
+theme_override_font_sizes/font_size = 17
+text = "Más perceptible a baja velocidad; se anula al ir rápido."
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="CenterContainer/MenuPanel/ContentMargin/Pages/SettingsPage"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Volver"

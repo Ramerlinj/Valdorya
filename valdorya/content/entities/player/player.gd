@@ -5,21 +5,48 @@ class_name PrototypePlayer
 ## First-person controller for the greybox wagon prototype.
 
 const GRAVITY: float = 18.0
+const TRAIN_SWAY_FULL_SPEED: float = 0.8
+const TRAIN_SWAY_HIGH_SPEED_CUTOFF: float = 3.0
+const TRAIN_SWAY_FREQUENCY_HZ: float = 1.1
+const TRAIN_SWAY_BLEND_RATE: float = 4.0
+const TRAIN_SWAY_VERTICAL_METERS: float = 0.018
+const TRAIN_SWAY_LATERAL_METERS: float = 0.01
+const TRAIN_SWAY_ROLL_RADIANS: float = 0.012
+const INTERACTION_REACH_OFFSET: Vector3 = Vector3(0.0, -0.02, -0.16)
+const INTERACTION_REACH_DURATION: float = 0.1
+const INTERACTION_RETURN_DURATION: float = 0.14
 
 @export_range(0.5, 8.0, 0.1) var movement_speed: float = 4.5
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(0.5, 5.0, 0.1) var interaction_distance: float = 3.5
+@export var train_sway_enabled: bool = true
 @export var head: Node3D
 @export var interaction_ray: RayCast3D
+@export var interaction_tool: Node3D
 @export var interaction_prompt: Label
+@export var pause_menu: PrototypePauseMenu
 
 var _camera_pitch: float = 0.0
 var _current_interactable: Interactable = null
+var _head_rest_position: Vector3 = Vector3.ZERO
+var _head_rest_roll: float = 0.0
+var _train_sway_phase: float = 0.0
+var _train_sway_factor: float = 0.0
+var _interaction_tool_rest_position: Vector3 = Vector3.ZERO
+var _interaction_tool_tween: Tween = null
 
 
 func _ready() -> void:
-	if not is_instance_valid(head) or not is_instance_valid(interaction_ray) or not is_instance_valid(interaction_prompt):
-		push_error("PrototypePlayer requires Head, InteractionRay, and InteractionPrompt references.")
+	if (
+		not is_instance_valid(head)
+		or not is_instance_valid(interaction_ray)
+		or not is_instance_valid(interaction_tool)
+		or not is_instance_valid(interaction_prompt)
+		or not is_instance_valid(pause_menu)
+	):
+		push_error(
+			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, and PauseMenu references."
+		)
 		set_process(false)
 		set_physics_process(false)
 		set_process_unhandled_input(false)
@@ -28,10 +55,17 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	interaction_ray.add_exception(self)
 	interaction_ray.target_position = Vector3(0.0, 0.0, -interaction_distance)
+	interaction_tool.visible = false
+	_interaction_tool_rest_position = interaction_tool.position
 	interaction_prompt.text = ""
+	pause_menu.sway_enabled_changed.connect(_on_sway_enabled_changed)
+	train_sway_enabled = pause_menu.is_sway_enabled()
+	_head_rest_position = head.position
+	_head_rest_roll = head.rotation.z
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_train_sway(delta)
 	_update_interaction_target()
 
 
@@ -45,6 +79,83 @@ func _update_interaction_target() -> void:
 		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
 	else:
 		interaction_prompt.text = ""
+
+
+func _update_train_sway(delta: float) -> void:
+	var platform_speed: float = get_platform_velocity().length() if is_on_floor() else 0.0
+	var target_sway_factor: float = _get_speed_sway_factor(platform_speed)
+	if not train_sway_enabled or platform_speed >= TRAIN_SWAY_HIGH_SPEED_CUTOFF:
+		_train_sway_factor = 0.0
+	else:
+		var blend_weight: float = 1.0 - exp(-delta * TRAIN_SWAY_BLEND_RATE)
+		_train_sway_factor = lerpf(_train_sway_factor, target_sway_factor, blend_weight)
+
+	_train_sway_phase = fposmod(
+		_train_sway_phase + delta * TAU * TRAIN_SWAY_FREQUENCY_HZ,
+		TAU
+	)
+
+	var lateral_motion: float = sin(_train_sway_phase) * TRAIN_SWAY_LATERAL_METERS
+	var vertical_motion: float = sin(_train_sway_phase) * TRAIN_SWAY_VERTICAL_METERS
+	var roll_motion: float = cos(_train_sway_phase) * TRAIN_SWAY_ROLL_RADIANS
+
+	head.position = (
+		_head_rest_position
+		+ Vector3(lateral_motion, vertical_motion, 0.0) * _train_sway_factor
+	)
+	head.rotation.z = _head_rest_roll + roll_motion * _train_sway_factor
+
+
+func _get_speed_sway_factor(platform_speed: float) -> float:
+	if platform_speed <= 0.0 or platform_speed >= TRAIN_SWAY_HIGH_SPEED_CUTOFF:
+		return 0.0
+
+	var ramp_progress: float = clampf(platform_speed / TRAIN_SWAY_FULL_SPEED, 0.0, 1.0)
+	var ramp_factor: float = ramp_progress * ramp_progress * (3.0 - 2.0 * ramp_progress)
+	var fade_progress: float = clampf(
+		(platform_speed - TRAIN_SWAY_FULL_SPEED)
+			/ (TRAIN_SWAY_HIGH_SPEED_CUTOFF - TRAIN_SWAY_FULL_SPEED),
+		0.0,
+		1.0
+	)
+	var fade_curve: float = fade_progress * fade_progress * (3.0 - 2.0 * fade_progress)
+	return ramp_factor * (1.0 - fade_curve)
+
+
+func _on_sway_enabled_changed(enabled: bool) -> void:
+	train_sway_enabled = enabled
+	if not enabled:
+		_train_sway_factor = 0.0
+		head.position = _head_rest_position
+		head.rotation.z = _head_rest_roll
+
+
+func _play_interaction_tool_feedback() -> void:
+	if _interaction_tool_tween != null and _interaction_tool_tween.is_running():
+		_interaction_tool_tween.kill()
+
+	interaction_tool.visible = true
+	interaction_tool.position = _interaction_tool_rest_position
+	_interaction_tool_tween = create_tween()
+	_interaction_tool_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_interaction_tool_tween.tween_property(
+		interaction_tool,
+		"position",
+		_interaction_tool_rest_position + INTERACTION_REACH_OFFSET,
+		INTERACTION_REACH_DURATION
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_interaction_tool_tween.tween_property(
+		interaction_tool,
+		"position",
+		_interaction_tool_rest_position,
+		INTERACTION_RETURN_DURATION
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_interaction_tool_tween.tween_callback(_hide_interaction_tool)
+
+
+func _hide_interaction_tool() -> void:
+	interaction_tool.visible = false
+	interaction_tool.position = _interaction_tool_rest_position
 
 
 func _physics_process(delta: float) -> void:
@@ -75,8 +186,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed(&"release_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed(&"interact"):
 		_interact_with_target()
 	elif event is InputEventMouseMotion:
@@ -101,4 +210,5 @@ func _interact_with_target() -> void:
 	if not is_instance_valid(_current_interactable):
 		return
 
+	_play_interaction_tool_feedback()
 	_current_interactable.interact(self)

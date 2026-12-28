@@ -131,16 +131,28 @@ prueba que Godot importa; se conoce cómo ejecutar ambos para validar cambios.
 - [x] Crear una escena principal de prueba y una escena reutilizable de jugador.
 - [x] Implementar movimiento en primera persona, cámara, colisiones y controles de `InputMap`.
 - [x] Añadir interacción contextual con rayo, indicación en HUD y feedback de la palanca.
-- [ ] Mostrar manos/herramientas solo durante las interacciones.
-- [ ] Crear ajustes para reducir el movimiento de cámara.
+- [x] Mostrar manos/herramientas solo durante las interacciones.
+- [x] Añadir en Configuración un interruptor de balanceo, activado por defecto.
 - [x] Construir un vagón gris de blockout, con medidas iniciales más cercanas a un coche de
   pasajeros.
-- [ ] Hacer que el jugador camine por el vagón mientras este se mueve.
-- [ ] Aplicar balanceo perceptible del tren, cuidando que no interfiera con apuntar o interactuar.
+- [x] Hacer que el jugador camine por el vagón mientras este se mueve.
+- [x] Aplicar balanceo perceptible del tren, cuidando que no interfiera con apuntar o interactuar.
+- [x] Ajustar el balanceo según la velocidad: se concentra en el tramo lento y se anula al ir rápido.
+- [x] Validar visualmente las ventanas y referencias exteriores del blockout para percibir el avance.
 - [x] Añadir una palanca interactiva de prueba y verificar el alcance del raycast.
 
 **Criterio de salida:** se puede recorrer un vagón en primera persona, interactuar con una
 palanca y distinguir el movimiento del tren sin mareo excesivo.
+
+**Estado del blockout:** el vagón se desplaza sobre una plataforma física sincronizada; el
+personaje puede caminar respecto a ella. Esc abre un menú que pausa el juego, con Reanudar,
+Configuración y Salir; Configuración ofrece un interruptor de balanceo activado por defecto. El
+balanceo se nota más a baja velocidad y se anula a velocidad alta o cuando se desactiva; el usuario
+aceptó provisionalmente su comodidad. Una mano/herramienta de blockout aparece con un movimiento
+breve solo al interactuar. La prueba automatizada cubre transporte, locomoción relativa, menú,
+ajuste, aparición/desaparición de la herramienta e interacción. Se añadieron aberturas laterales y
+postes luminosos estáticos como primera referencia exterior; dos capturas confirman que los postes
+pasan por las ventanas mientras avanza el vagón.
 
 ### Hito 2 — Prueba temprana de multijugador
 

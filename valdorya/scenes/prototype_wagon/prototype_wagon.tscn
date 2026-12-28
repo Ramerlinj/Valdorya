@@ -1,13 +1,23 @@
-[gd_scene load_steps=13 format=3 uid="uid://b03dm5jus5bdl"]
+[gd_scene format=3 uid="uid://b03dm5jus5bdl"]
 
 [ext_resource type="PackedScene" uid="uid://dw8xxtch6ywji" path="res://content/entities/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://whkykv673se8" path="res://content/objects/lever/prototype_lever.tscn" id="2_lever"]
+[ext_resource type="Script" uid="uid://efifilsknvfa" path="res://content/machines/prototype_train/prototype_train_motion.gd" id="3_train_motion"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall"]
-size = Vector3(0.2, 3, 14)
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall_lower"]
+size = Vector3(0.2, 1, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall_upper"]
+size = Vector3(0.2, 0.6, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall_pillar"]
+size = Vector3(0.2, 1.4, 0.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall_end"]
+size = Vector3(0.2, 1.4, 1.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_end_wall"]
 size = Vector3(3.6, 3, 0.2)
@@ -18,8 +28,17 @@ size = Vector3(3.6, 0.2, 14)
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(3.6, 0.2, 14)
 
-[sub_resource type="BoxMesh" id="BoxMesh_side_wall"]
-size = Vector3(0.2, 3, 14)
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_lower"]
+size = Vector3(0.2, 1, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_upper"]
+size = Vector3(0.2, 0.6, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_pillar"]
+size = Vector3(0.2, 1.4, 0.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall_end"]
+size = Vector3(0.2, 1.4, 1.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_end_wall"]
 size = Vector3(3.6, 3, 0.2)
@@ -35,67 +54,188 @@ roughness = 0.95
 albedo_color = Color(0.43, 0.45, 0.47, 1)
 roughness = 0.9
 
+[sub_resource type="BoxMesh" id="BoxMesh_trackside_marker"]
+size = Vector3(0.12, 2.6, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Material_trackside_marker"]
+albedo_color = Color(0.95, 0.48, 0.16, 1)
+emission_enabled = true
+emission = Color(0.6, 0.18, 0.04, 1)
+emission_energy_multiplier = 0.8
+roughness = 0.8
+
 [node name="PrototypeWagon" type="Node3D"]
 
-[node name="WagonCollision" type="StaticBody3D" parent="."]
+[node name="WagonBody" type="AnimatableBody3D" parent="."]
+sync_to_physics = true
+script = ExtResource("3_train_motion")
+travel_speed = 1.2
 
-[node name="Floor" type="CollisionShape3D" parent="WagonCollision"]
+[node name="Floor" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(0, -0.1, 0)
 shape = SubResource("BoxShape3D_floor")
 
-[node name="LeftWall" type="CollisionShape3D" parent="WagonCollision"]
-position = Vector3(-1.7, 1.5, 0)
-shape = SubResource("BoxShape3D_side_wall")
+[node name="LeftWallLower" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 0.5, 0)
+shape = SubResource("BoxShape3D_side_wall_lower")
 
-[node name="RightWall" type="CollisionShape3D" parent="WagonCollision"]
-position = Vector3(1.7, 1.5, 0)
-shape = SubResource("BoxShape3D_side_wall")
+[node name="LeftWallUpper" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 2.7, 0)
+shape = SubResource("BoxShape3D_side_wall_upper")
 
-[node name="FrontWall" type="CollisionShape3D" parent="WagonCollision"]
+[node name="LeftWallEndFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 1.7, -6.15)
+shape = SubResource("BoxShape3D_side_wall_end")
+
+[node name="LeftWallEndRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 1.7, 6.15)
+shape = SubResource("BoxShape3D_side_wall_end")
+
+[node name="LeftWallPillarFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 1.7, -2.8)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="LeftWallPillarCenter" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 1.7, 0)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="LeftWallPillarRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 1.7, 2.8)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="RightWallLower" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 0.5, 0)
+shape = SubResource("BoxShape3D_side_wall_lower")
+
+[node name="RightWallUpper" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 2.7, 0)
+shape = SubResource("BoxShape3D_side_wall_upper")
+
+[node name="RightWallEndFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 1.7, -6.15)
+shape = SubResource("BoxShape3D_side_wall_end")
+
+[node name="RightWallEndRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 1.7, 6.15)
+shape = SubResource("BoxShape3D_side_wall_end")
+
+[node name="RightWallPillarFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 1.7, -2.8)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="RightWallPillarCenter" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 1.7, 0)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="RightWallPillarRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 1.7, 2.8)
+shape = SubResource("BoxShape3D_side_wall_pillar")
+
+[node name="FrontWall" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(0, 1.5, -7.05)
 shape = SubResource("BoxShape3D_end_wall")
 
-[node name="RearWall" type="CollisionShape3D" parent="WagonCollision"]
+[node name="RearWall" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(0, 1.5, 7.05)
 shape = SubResource("BoxShape3D_end_wall")
 
-[node name="Ceiling" type="CollisionShape3D" parent="WagonCollision"]
+[node name="Ceiling" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(0, 3.1, 0)
 shape = SubResource("BoxShape3D_ceiling")
 
-[node name="WagonMeshes" type="Node3D" parent="."]
+[node name="WagonMeshes" type="Node3D" parent="WagonBody"]
 
-[node name="Floor" type="MeshInstance3D" parent="WagonMeshes"]
+[node name="Floor" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
 position = Vector3(0, -0.1, 0)
 mesh = SubResource("BoxMesh_floor")
 material_override = SubResource("Material_floor")
 
-[node name="LeftWall" type="MeshInstance3D" parent="WagonMeshes"]
-position = Vector3(-1.7, 1.5, 0)
-mesh = SubResource("BoxMesh_side_wall")
+[node name="LeftWallLower" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 0.5, 0)
+mesh = SubResource("BoxMesh_side_wall_lower")
 material_override = SubResource("Material_walls")
 
-[node name="RightWall" type="MeshInstance3D" parent="WagonMeshes"]
-position = Vector3(1.7, 1.5, 0)
-mesh = SubResource("BoxMesh_side_wall")
+[node name="LeftWallUpper" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 2.7, 0)
+mesh = SubResource("BoxMesh_side_wall_upper")
 material_override = SubResource("Material_walls")
 
-[node name="FrontWall" type="MeshInstance3D" parent="WagonMeshes"]
+[node name="LeftWallEndFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 1.7, -6.15)
+mesh = SubResource("BoxMesh_side_wall_end")
+material_override = SubResource("Material_walls")
+
+[node name="LeftWallEndRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 1.7, 6.15)
+mesh = SubResource("BoxMesh_side_wall_end")
+material_override = SubResource("Material_walls")
+
+[node name="LeftWallPillarFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 1.7, -2.8)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="LeftWallPillarCenter" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 1.7, 0)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="LeftWallPillarRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 1.7, 2.8)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallLower" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 0.5, 0)
+mesh = SubResource("BoxMesh_side_wall_lower")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallUpper" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 2.7, 0)
+mesh = SubResource("BoxMesh_side_wall_upper")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallEndFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 1.7, -6.15)
+mesh = SubResource("BoxMesh_side_wall_end")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallEndRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 1.7, 6.15)
+mesh = SubResource("BoxMesh_side_wall_end")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallPillarFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 1.7, -2.8)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallPillarCenter" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 1.7, 0)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallPillarRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 1.7, 2.8)
+mesh = SubResource("BoxMesh_side_wall_pillar")
+material_override = SubResource("Material_walls")
+
+[node name="FrontWall" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
 position = Vector3(0, 1.5, -7.05)
 mesh = SubResource("BoxMesh_end_wall")
 material_override = SubResource("Material_walls")
 
-[node name="RearWall" type="MeshInstance3D" parent="WagonMeshes"]
+[node name="RearWall" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
 position = Vector3(0, 1.5, 7.05)
 mesh = SubResource("BoxMesh_end_wall")
 material_override = SubResource("Material_walls")
 
-[node name="Ceiling" type="MeshInstance3D" parent="WagonMeshes"]
+[node name="Ceiling" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
 position = Vector3(0, 3.1, 0)
 mesh = SubResource("BoxMesh_ceiling")
 material_override = SubResource("Material_walls")
 
-[node name="InteriorLight" type="OmniLight3D" parent="."]
+[node name="InteriorLight" type="OmniLight3D" parent="WagonBody"]
 position = Vector3(0, 2.45, 0)
 light_color = Color(1, 0.84, 0.66, 1)
 light_energy = 1.4
@@ -105,5 +245,67 @@ shadow_enabled = false
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector3(0, 0, 2.2)
 
-[node name="PrototypeLever" parent="." instance=ExtResource("2_lever")]
+[node name="PrototypeLever" parent="WagonBody" instance=ExtResource("2_lever")]
 position = Vector3(0, 0, -1.1)
+
+[node name="TracksideMarkers" type="Node3D" parent="."]
+
+[node name="LeftMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, -8)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="LeftMarker02" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, -4)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="LeftMarker03" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, 0)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="LeftMarker04" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, 4)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="LeftMarker05" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, 8)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="LeftMarker06" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(-3.2, 1.3, 12)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, -8)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker02" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, -4)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker03" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, 0)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker04" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, 4)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker05" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, 8)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")
+
+[node name="RightMarker06" type="MeshInstance3D" parent="TracksideMarkers"]
+position = Vector3(3.2, 1.3, 12)
+mesh = SubResource("BoxMesh_trackside_marker")
+material_override = SubResource("Material_trackside_marker")

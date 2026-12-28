@@ -1,16 +1,48 @@
-[gd_scene load_steps=3 format=3 uid="uid://dw8xxtch6ywji"]
+[gd_scene load_steps=10 format=3 uid="uid://dw8xxtch6ywji"]
 
 [ext_resource type="Script" uid="uid://dlij1q4vpjkyf" path="res://content/entities/player/player.gd" id="1_player_script"]
+[ext_resource type="PackedScene" uid="uid://bemhu7cvbibi0" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="2_pause_menu"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.32
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_prompt")]
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_InteractionSleeve"]
+radius = 0.075
+height = 0.42
+
+[sub_resource type="SphereMesh" id="SphereMesh_InteractionGlove"]
+radius = 0.085
+height = 0.17
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_InteractionTool"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_InteractionSleeve"]
+albedo_color = Color(0.16, 0.34, 0.38, 1)
+shading_mode = 0
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_InteractionGlove"]
+albedo_color = Color(0.78, 0.65, 0.46, 1)
+shading_mode = 0
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_InteractionTool"]
+albedo_color = Color(0.72, 0.48, 0.2, 1)
+shading_mode = 0
+metallic = 0.55
+roughness = 0.38
+
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "pause_menu")]
 script = ExtResource("1_player_script")
 head = NodePath("Head")
 interaction_ray = NodePath("Head/Camera3D/InteractionRay")
+interaction_tool = NodePath("Head/Camera3D/InteractionTool")
 interaction_prompt = NodePath("HUD/InteractionPrompt")
+pause_menu = NodePath("HUD/PauseMenu")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
@@ -30,6 +62,28 @@ exclude_parent = true
 collision_mask = 1
 target_position = Vector3(0, 0, -3.5)
 
+[node name="InteractionTool" type="Node3D" parent="Head/Camera3D"]
+position = Vector3(0.42, -0.36, -0.82)
+scale = Vector3(0.7, 0.7, 0.7)
+rotation_degrees = Vector3(12, 0, -20)
+visible = false
+
+[node name="Sleeve" type="MeshInstance3D" parent="Head/Camera3D/InteractionTool"]
+position = Vector3(0, -0.12, 0.02)
+mesh = SubResource("CapsuleMesh_InteractionSleeve")
+surface_material_override/0 = SubResource("StandardMaterial3D_InteractionSleeve")
+
+[node name="Glove" type="MeshInstance3D" parent="Head/Camera3D/InteractionTool"]
+position = Vector3(0, 0.1, -0.015)
+mesh = SubResource("SphereMesh_InteractionGlove")
+surface_material_override/0 = SubResource("StandardMaterial3D_InteractionGlove")
+
+[node name="Tool" type="MeshInstance3D" parent="Head/Camera3D/InteractionTool"]
+position = Vector3(0.07, 0.16, -0.1)
+rotation_degrees = Vector3(-78, 0, -14)
+mesh = SubResource("CylinderMesh_InteractionTool")
+surface_material_override/0 = SubResource("StandardMaterial3D_InteractionTool")
+
 [node name="HUD" type="CanvasLayer" parent="."]
 
 [node name="ControlsHint" type="Label" parent="HUD"]
@@ -41,7 +95,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "WASD: moverse  |  Ratón: mirar  |  E: usar  |  Esc: liberar ratón"
+text = "WASD mover · Ratón mirar · E usar · Esc menú"
 
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8
@@ -77,3 +131,5 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 text = ""
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("2_pause_menu")]
