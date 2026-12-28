@@ -181,7 +181,8 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 ### Hito 3 — Tren, cabina y operación ferroviaria (prioridad individual)
 
 - [x] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
-- [x] Definir un recorrido recto de prueba entre Puerto Bruma y Pinoazul con puntos de ruta.
+- [x] Definir un recorrido recto de prueba entre Puerto Bruma y Pinoazul, con continuación de
+  blockout y fin de tramo después de la estación.
 - [x] Implementar avance híbrido de prueba: el tren sigue los puntos y la tripulación controla
   velocidad y freno.
 - [x] Añadir frenado automático de aproximación y parada a velocidad cero en Pinoazul.
@@ -213,31 +214,38 @@ ahora incorpora una pantalla diegética que muestra velocidad actual y objetivo,
 ruta o estación; el HUD conserva la lectura alternativa. Se verificó la actualización del tablero al
 acelerar, frenar y detenerse. Los controles siguen siendo de teclado, no palancas físicas. El tren
 sigue puntos de ruta en un tramo recto de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo
-para frenar antes de la estación, confirma la parada en el HUD y en la consola, y finaliza el
-recorrido allí. La vía de prueba ahora se divide en seis bloques de 10 m; su estado ocupado/libre
-considera la longitud aproximada del tren y actualiza la señal de cada entrada: rojo si el bloque
-está ocupado, amarillo si el siguiente bloque está ocupado y verde si ambos están libres. Cada
-aspecto tiene una forma geométrica distinguible y los cambios a rojo/amarillo reproducen
-un aviso espacial breve. Se comprobaron mediante pruebas la transición de aspectos, la
-ocupación/liberación y la reproducción de audio. Ahora aparece un tren de carga de blockout
-controlado por el juego: avanza hacia Pinoazul, muestra «CEDA EL PASO», ocupa los mismos bloques
+para frenar antes de la estación y confirma la parada en HUD y consola. Pinoazul es ahora una parada
+intermedia a 600 m: desde la cabina se puede reanudar el viaje por una continuación recta de blockout
+de 200 m, hasta el fin de tramo de prueba a 800 m. Hay ocho bloques de señalización visibles de 100 m
+hasta ese extremo y un bloque oculto y silencioso de despeje (800–824 m) para seguir registrando la
+huella frontal aproximada del tren, sin presentar una vía transitable más allá del fin de prueba. La
+longitud del corredor y la separación entre señales siguen siendo valores de blockout, no escala final.
+La ocupación determina el aspecto de cada señal: rojo si su bloque está ocupado, amarillo si el
+siguiente bloque está ocupado y verde si ambos están libres. Los aspectos visibles usan formas
+geométricas distinguibles; los cambios a rojo/amarillo reproducen un aviso espacial breve, con alcance
+configurado provisionalmente a 160 m para el espaciado de prueba; falta ajustar su nivel al escucharlo
+en partida. Se comprobaron mediante pruebas las transiciones de aspecto, la ocupación/liberación y
+el disparo del audio. Ahora aparece un tren de carga de blockout, controlado por el juego: avanza
+hacia Pinoazul, muestra «CEDA EL PASO», ocupa los mismos bloques
 y los libera tras una parada breve. La ocupación se registra por tren para que liberar la carga
-no borre la del tren del jugador. Sus velocidades, tiempos y 65 puntos de daño son provisionales. La señalización
-sigue siendo informativa; avanzar a suficiente velocidad hasta alcanzar la huella de ruta del
-tren de carga provoca un contacto aproximado por distancia, frena en el punto de contacto y daña
-el acople delantero. El tren espera a que la carga despeje la vía antes de aceptar otra marcha.
+no borre la del tren del jugador. Sus velocidades, tiempos y 65 puntos de daño son provisionales.
+La señalización sigue siendo informativa; avanzar a suficiente velocidad hasta alcanzar la huella de
+ruta del tren de carga provoca un contacto aproximado por distancia, frena en el punto de contacto y
+daña el acople delantero. El tren espera a que la carga despeje la vía antes de aceptar otra marcha.
 La consola y el HUD mantienen visible el estado dañado hasta repararlo. El acople expone una
 operación `repair()`, pero la interacción para repararlo se implementará en el Hito 6.
 Frenar al ver rojo evita el choque. No se usan cuerpos
 físicos de colisión entre los trenes: el cálculo es provisional y se limita a este tramo recto.
 El carguero aún circula en el mismo sentido y no hay vía de cruce ni apartadero, así que el criterio
-de encontrarse/pasarse con él sigue pendiente. También hay un único letrero de 9 km/h y un tramo
-recto de aviso configurable (distancias de ruta 36–42 m): el HUD y la consola muestran la proximidad,
-avisan cuándo iniciar el frenado según la velocidad y distinguen exceso moderado/alto; un balanceo
-leve acompaña los dos niveles de exceso y respeta la opción de movimiento reducido. El aviso es
-informativo y no cambia la velocidad objetivo ni descarrila el tren. El límite, el margen de aviso y
-los umbrales son provisionales; falta integrar los letreros y límites en curvas reales. No hay una
-salida posterior de Pinoazul y siguen pendientes el descarrilamiento y la recuperación.
+de encontrarse/pasarse con él sigue pendiente. También hay un único letrero de 9 km/h y un tramo recto
+de aviso configurable. Como valores provisionales de prueba, el letrero está a 260 m, la zona cubre las
+distancias de ruta 360–420 m, el preaviso aparece hasta 240 m antes de la zona y el margen adicional de
+frenado es de 30 m. El HUD y la consola muestran la proximidad, avisan cuándo iniciar el frenado según
+la velocidad y distinguen exceso moderado/alto; un balanceo leve acompaña los dos niveles de exceso y
+respeta la opción de movimiento reducido. El aviso es informativo y no cambia la velocidad objetivo ni
+descarrila el tren. El límite y los umbrales también siguen siendo provisionales. Falta integrar los
+letreros y límites en curvas reales. La salida tras Pinoazul sigue siendo recta: no hay curva jugable
+ni vía de cruce/apartadero. Siguen pendientes el descarrilamiento y la recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.

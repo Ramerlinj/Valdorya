@@ -132,6 +132,6 @@ shadow_enabled = false
 [node name="AspectAudioPlayer" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 2.3, 0)
 bus = &"Master"
-max_distance = 40.0
-unit_size = 8.0
+max_distance = 160.0
+unit_size = 80.0
 max_polyphony = 1

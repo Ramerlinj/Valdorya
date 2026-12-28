@@ -20,7 +20,7 @@ const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
 const OCCUPANT_ID: StringName = &"player_train"
 const FREIGHT_COLLISION_DAMAGE: float = 65.0
-const SPEED_LIMIT_DISPLAY_DISTANCE: float = 24.0
+const SPEED_LIMIT_DISPLAY_DISTANCE: float = 240.0
 const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
@@ -31,10 +31,10 @@ const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 @export var damageable_component: PrototypeTrainDamageableComponent
 @export var speed_limit_sign_label: Label3D
 @export_group("Límite de velocidad de prueba")
-@export_range(0.0, 1000.0, 0.5) var speed_limit_start_route_distance: float = 36.0
-@export_range(0.0, 1000.0, 0.5) var speed_limit_end_route_distance: float = 42.0
+@export_range(0.0, 1000.0, 0.5) var speed_limit_start_route_distance: float = 360.0
+@export_range(0.0, 1000.0, 0.5) var speed_limit_end_route_distance: float = 420.0
 @export_range(0.1, 6.0, 0.1) var speed_limit_meters_per_second: float = 2.5
-@export_range(0.0, 20.0, 0.5) var speed_limit_warning_margin: float = 3.0
+@export_range(0.0, 100.0, 0.5) var speed_limit_warning_margin: float = 30.0
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
