@@ -164,11 +164,12 @@ light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body")]
+[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root")]
 sync_to_physics = true
 script = ExtResource("3_train_motion")
 travel_speed = 1.2
 cab_collision_body = NodePath("../CabCollisionBody")
+route_root = NodePath("../TrainRoute")
 
 [node name="CabCollisionBody" type="AnimatableBody3D" parent="."]
 sync_to_physics = true
@@ -608,3 +609,11 @@ material_override = SubResource("Material_trackside_marker")
 position = Vector3(3.2, 1.3, 12)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
+
+[node name="TrainRoute" type="Node3D" parent="."]
+
+[node name="RoutePoint_PuertoBruma" type="Marker3D" parent="TrainRoute"]
+position = Vector3(0, 0, 0)
+
+[node name="Station_Pinoazul" type="Marker3D" parent="TrainRoute" groups=["train_station"]]
+position = Vector3(0, 0, -60)

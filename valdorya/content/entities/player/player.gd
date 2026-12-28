@@ -28,6 +28,7 @@ const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 @export var interaction_tool: Node3D
 @export var interaction_prompt: Label
 @export var train_speed_label: Label
+@export var route_status_label: Label
 @export var pause_menu: PrototypePauseMenu
 @export var train_motion: PrototypeTrainMotion
 
@@ -48,10 +49,11 @@ func _ready() -> void:
 		or not is_instance_valid(interaction_tool)
 		or not is_instance_valid(interaction_prompt)
 		or not is_instance_valid(train_speed_label)
+		or not is_instance_valid(route_status_label)
 		or not is_instance_valid(pause_menu)
 	):
 		push_error(
-			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, SpeedLabel, and PauseMenu references."
+			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, SpeedLabel, RouteStatusLabel, and PauseMenu references."
 		)
 		set_process(false)
 		set_physics_process(false)
@@ -70,7 +72,9 @@ func _ready() -> void:
 	_head_rest_roll = head.rotation.z
 	if is_instance_valid(train_motion):
 		train_motion.travel_speed_changed.connect(_on_train_speed_changed)
+		train_motion.route_status_changed.connect(_on_route_status_changed)
 		_on_train_speed_changed(train_motion.travel_speed)
+		_on_route_status_changed(train_motion.get_route_status())
 
 
 func _process(delta: float) -> void:
@@ -94,6 +98,10 @@ func _update_interaction_target() -> void:
 
 func _on_train_speed_changed(speed: float) -> void:
 	train_speed_label.text = "Velocidad: %.1f m/s" % speed
+
+
+func _on_route_status_changed(status: String) -> void:
+	route_status_label.text = status
 
 
 func _is_near_driver_controls() -> bool:

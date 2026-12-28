@@ -5,24 +5,49 @@ class_name PrototypeTrainMotion
 ## Moves the greybox train body as a physics-synchronized moving platform.
 
 signal travel_speed_changed(speed: float)
+signal route_status_changed(status: String)
+signal station_arrived(station_name: String)
 
 const MAX_TRAVEL_SPEED: float = 6.0
 const THROTTLE_STEP: float = 0.6
 const ACCELERATION_RATE: float = 0.8
 const SERVICE_BRAKE_RATE: float = 2.4
+const STATION_APPROACH_MARGIN: float = 0.1
+const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
 @export var cab_collision_body: AnimatableBody3D
+@export var route_root: Node3D
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
+var _route_points: Array[Marker3D] = []
+var _route_point_index: int = 0
+var _at_station: bool = false
+var _route_status: String = ""
 
 
 func _ready() -> void:
 	_target_speed = travel_speed
+	if not is_instance_valid(route_root):
+		push_error("PrototypeTrainMotion requires a route root with Marker3D route points.")
+		set_physics_process(false)
+		return
+
+	for child: Node in route_root.get_children():
+		if child is Marker3D:
+			_route_points.append(child as Marker3D)
+
+	if _route_points.is_empty():
+		push_error("PrototypeTrainMotion route root has no Marker3D route points.")
+		set_physics_process(false)
+		return
+
+	_set_route_status(_get_route_status())
 
 
 func _physics_process(delta: float) -> void:
+	_update_station_speed_limit()
 	if _speed_control_enabled:
 		var previous_speed: float = travel_speed
 		var speed_change_rate: float = (
@@ -37,20 +62,104 @@ func _physics_process(delta: float) -> void:
 			travel_speed_changed.emit(travel_speed)
 
 	var movement_offset: Vector3 = Vector3.ZERO
-	if travel_speed > 0.0:
-		movement_offset = Vector3(0.0, 0.0, -travel_speed * delta)
+	if travel_speed > 0.0 and _route_point_index < _route_points.size():
+		var route_point: Marker3D = _route_points[_route_point_index]
+		var offset_to_route_point: Vector3 = route_point.global_position - global_position
+		var remaining_distance: float = offset_to_route_point.length()
+		if remaining_distance > ROUTE_POINT_REACHED_DISTANCE:
+			var movement_distance: float = minf(travel_speed * delta, remaining_distance)
+			movement_offset = offset_to_route_point.normalized() * movement_distance
 		global_position += movement_offset
 
 	if is_instance_valid(cab_collision_body):
 		cab_collision_body.global_position += movement_offset
+	_advance_route_point_if_reached()
+
+
+func _update_station_speed_limit() -> void:
+	if _route_point_index >= _route_points.size():
+		return
+
+	var route_point: Marker3D = _route_points[_route_point_index]
+	if not route_point.is_in_group(&"train_station"):
+		return
+
+	var distance_to_station: float = global_position.distance_to(route_point.global_position)
+	var stopping_distance: float = maxf(distance_to_station - STATION_APPROACH_MARGIN, 0.0)
+	var safe_speed: float = sqrt(2.0 * SERVICE_BRAKE_RATE * stopping_distance)
+	var requested_speed: float = _target_speed if _speed_control_enabled else travel_speed
+	var projected_speed: float = maxf(travel_speed, requested_speed)
+	if projected_speed <= safe_speed:
+		return
+
+	if not _speed_control_enabled:
+		_target_speed = travel_speed
+	_speed_control_enabled = true
+	_target_speed = minf(_target_speed, safe_speed)
+
+
+func _advance_route_point_if_reached() -> void:
+	if _route_point_index >= _route_points.size():
+		return
+
+	var route_point: Marker3D = _route_points[_route_point_index]
+	var distance_to_route_point: float = global_position.distance_to(route_point.global_position)
+	if distance_to_route_point > ROUTE_POINT_REACHED_DISTANCE:
+		return
+
+	var reached_station: bool = route_point.is_in_group(&"train_station")
+	if reached_station and travel_speed > 0.01:
+		return
+
+	_route_point_index += 1
+	if reached_station:
+		_at_station = true
+		var station_name: String = _get_station_name(route_point)
+		_set_route_status("En estación: %s" % station_name)
+		station_arrived.emit(station_name)
+	elif not _at_station:
+		_set_route_status(_get_route_status())
+
+
+func _get_station_name(route_point: Marker3D) -> String:
+	return str(route_point.name).replace("Station_", "")
+
+
+func _get_route_status() -> String:
+	if _route_point_index >= _route_points.size():
+		return "Fin del recorrido"
+
+	for point_index: int in range(_route_point_index, _route_points.size()):
+		var route_point: Marker3D = _route_points[point_index]
+		if route_point.is_in_group(&"train_station"):
+			return "Próxima estación: %s" % _get_station_name(route_point)
+
+	return "En ruta"
+
+
+func _set_route_status(status: String) -> void:
+	if status == _route_status:
+		return
+	_route_status = status
+	route_status_changed.emit(_route_status)
+
+
+## Returns the current route or station status for HUD initialization.
+func get_route_status() -> String:
+	return _route_status
 
 
 ## Raises the requested speed by one throttle notch.
 func increase_target_speed() -> void:
+	if _route_point_index >= _route_points.size():
+		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
 		_target_speed = travel_speed
 	_speed_control_enabled = true
 	_target_speed = minf(_target_speed + THROTTLE_STEP, MAX_TRAVEL_SPEED)
+	if _at_station:
+		_at_station = false
+		_set_route_status(_get_route_status())
 
 
 ## Requests a service stop using the train's normal braking rate.

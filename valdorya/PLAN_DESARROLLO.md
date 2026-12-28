@@ -181,10 +181,10 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 ### Hito 3 — Tren, cabina y operación ferroviaria (prioridad individual)
 
 - [x] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
-- [ ] Definir el recorrido del tren con puntos de ruta y estaciones.
-- [ ] Implementar avance híbrido: el tren sigue la ruta y la tripulación controla velocidad y
-  freno.
-- [ ] Añadir freno seguro de estación.
+- [x] Definir un recorrido recto de prueba entre Puerto Bruma y Pinoazul con puntos de ruta.
+- [x] Implementar avance híbrido de prueba: el tren sigue los puntos y la tripulación controla
+  velocidad y freno.
+- [x] Añadir frenado automático de aproximación y parada segura en Pinoazul.
 - [x] Añadir indicador de velocidad en el HUD y controles contextuales de aceleración/freno de
   servicio desde la cabina.
 - [ ] Añadir un tablero funcional mínimo en la consola.
@@ -208,8 +208,10 @@ el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. R
 objetivo en pasos de 0,6 m/s (hasta 6 m/s) y F solicita un freno de servicio gradual; ambos controles
 solo responden cerca de la consola y el HUD muestra la velocidad actual. Se comprobó el control
 contextual, la aceleración/frenada, el límite de velocidad y la actualización del HUD. La consola aún
-es decorativa y los controles son de teclado; siguen pendientes la ruta, el freno seguro de estación
-y un tablero funcional integrado.
+es decorativa y los controles son de teclado. El tren ahora sigue puntos de ruta en un tramo recto
+de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo para frenar antes de la estación,
+confirma la parada en el HUD y finaliza el recorrido allí. El tramo y sus distancias son provisionales:
+no incluye curvas ni una salida posterior de Pinoazul. Sigue pendiente un tablero funcional integrado.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
