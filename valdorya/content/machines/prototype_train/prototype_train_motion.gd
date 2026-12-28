@@ -16,6 +16,7 @@ const STATION_APPROACH_MARGIN: float = 0.1
 const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
 const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
+const OCCUPANT_ID: StringName = &"player_train"
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
 @export var cab_collision_body: AnimatableBody3D
@@ -114,7 +115,11 @@ func _update_track_block_occupancy(play_alerts: bool = true) -> void:
 	var train_front_distance: float = _route_distance_travelled + TRAIN_FRONT_EXTENT
 	var train_rear_distance: float = _route_distance_travelled - TRAIN_REAR_EXTENT
 	for track_block: PrototypeTrackBlock in _track_blocks:
-		track_block.update_occupancy(train_front_distance, train_rear_distance)
+		track_block.update_occupancy(
+			train_front_distance,
+			train_rear_distance,
+			OCCUPANT_ID
+		)
 
 	for block_index: int in range(_track_blocks.size()):
 		var next_block_occupied: bool = false
@@ -263,6 +268,40 @@ func has_route() -> bool:
 ## Reports whether the train has reached the last route point.
 func is_route_complete() -> bool:
 	return has_route() and _route_point_index >= _route_points.size()
+
+
+## Returns the total length of the route polyline.
+func get_route_length() -> float:
+	var route_length: float = 0.0
+	for point_index: int in range(1, _route_points.size()):
+		route_length += _route_points[point_index - 1].global_position.distance_to(
+			_route_points[point_index].global_position
+		)
+	return route_length
+
+
+## Returns the world position at a distance along the route polyline.
+func get_route_position_at_distance(route_distance: float) -> Vector3:
+	if _route_points.is_empty():
+		return global_position
+
+	var remaining_distance: float = maxf(route_distance, 0.0)
+	var previous_position: Vector3 = _route_points[0].global_position
+	for point_index: int in range(1, _route_points.size()):
+		var next_position: Vector3 = _route_points[point_index].global_position
+		var segment_length: float = previous_position.distance_to(next_position)
+		if segment_length <= 0.001:
+			previous_position = next_position
+			continue
+		if remaining_distance <= segment_length:
+			return previous_position.lerp(
+				next_position,
+				remaining_distance / segment_length
+			)
+		remaining_distance -= segment_length
+		previous_position = next_position
+
+	return _route_points.back().global_position
 
 
 ## Raises the requested speed by one throttle notch.

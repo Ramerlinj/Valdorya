@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://whkykv673se8" path="res://content/objects/lever/prototype_lever.tscn" id="2_lever"]
 [ext_resource type="Script" uid="uid://efifilsknvfa" path="res://content/machines/prototype_train/prototype_train_motion.gd" id="3_train_motion"]
 [ext_resource type="PackedScene" uid="uid://drnkmavf10p24" path="res://content/machines/prototype_track_block/prototype_track_block.tscn" id="4_track_block"]
+[ext_resource type="PackedScene" uid="uid://7072ykiqwrfo" path="res://content/machines/prototype_freight_train/prototype_freight_train.tscn" id="5_freight_train"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -678,3 +679,11 @@ end_route_distance = 50.0
 position = Vector3(3, 0, -50)
 start_route_distance = 50.0
 end_route_distance = 60.0
+
+[node name="PrototypeFreightTrain" parent="." instance=ExtResource("5_freight_train") node_paths=PackedStringArray("route_motion", "track_blocks_root")]
+route_motion = NodePath("../WagonBody")
+track_blocks_root = NodePath("../TrackBlocks")
+start_route_distance = 44.0
+exit_route_distance = 60.0
+travel_speed = 1.6
+station_dwell_seconds = 8.0

@@ -1,0 +1,138 @@
+[gd_scene load_steps=11 format=3 uid="uid://7072ykiqwrfo"]
+
+[ext_resource type="Script" uid="uid://dcij7wvrmhai0" path="res://content/machines/prototype_freight_train/prototype_freight_train.gd" id="1_freight_train"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_freight_chassis"]
+size = Vector3(3.1, 0.7, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_freight_hood"]
+size = Vector3(2.7, 1.3, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_freight_cab"]
+size = Vector3(2.5, 2.1, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_freight_car"]
+size = Vector3(3.2, 2.6, 4.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_freight_car_roof"]
+size = Vector3(3.35, 0.16, 4.35)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_freight_wheel"]
+top_radius = 0.42
+bottom_radius = 0.42
+height = 0.22
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Material_freight_engine"]
+albedo_color = Color(0.24, 0.11, 0.085, 1)
+metallic = 0.35
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_freight_cargo"]
+albedo_color = Color(0.34, 0.2, 0.1, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Material_freight_wheels"]
+albedo_color = Color(0.075, 0.08, 0.085, 1)
+metallic = 0.55
+roughness = 0.82
+
+[node name="PrototypeFreightTrain" type="Node3D"]
+script = ExtResource("1_freight_train")
+
+[node name="Chassis" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 2.5)
+mesh = SubResource("BoxMesh_freight_chassis")
+material_override = SubResource("Material_freight_engine")
+
+[node name="EngineHood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.35, -2.2)
+mesh = SubResource("BoxMesh_freight_hood")
+material_override = SubResource("Material_freight_engine")
+
+[node name="EngineCab" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.0, 0.5)
+mesh = SubResource("BoxMesh_freight_cab")
+material_override = SubResource("Material_freight_engine")
+
+[node name="CargoCar01" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.75, 4.5)
+mesh = SubResource("BoxMesh_freight_car")
+material_override = SubResource("Material_freight_cargo")
+
+[node name="CargoCar01Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.13, 4.5)
+mesh = SubResource("BoxMesh_freight_car_roof")
+material_override = SubResource("Material_freight_engine")
+
+[node name="CargoCar02" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.75, 9.0)
+mesh = SubResource("BoxMesh_freight_car")
+material_override = SubResource("Material_freight_cargo")
+
+[node name="CargoCar02Roof" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.13, 9.0)
+mesh = SubResource("BoxMesh_freight_car_roof")
+material_override = SubResource("Material_freight_engine")
+
+[node name="FreightLabel" type="Label3D" parent="."]
+position = Vector3(0, 4.1, 1.0)
+billboard = 1
+text = "TREN DE CARGA\nCEDA EL PASO"
+modulate = Color(1, 0.83, 0.48, 1)
+outline_size = 8
+outline_modulate = Color(0.035, 0.025, 0.02, 1)
+font_size = 26
+pixel_size = 0.006
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Wheels" type="Node3D" parent="."]
+
+[node name="EngineWheelLeftFront" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(-1.25, 0.35, -3)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="EngineWheelRightFront" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(1.25, 0.35, -3)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="EngineWheelLeftRear" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(-1.25, 0.35, 1)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="EngineWheelRightRear" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(1.25, 0.35, 1)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="CargoWheelLeft01" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(-1.25, 0.35, 3)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="CargoWheelRight01" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(1.25, 0.35, 3)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="CargoWheelLeft02" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(-1.25, 0.35, 7.5)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")
+
+[node name="CargoWheelRight02" type="MeshInstance3D" parent="Wheels"]
+position = Vector3(1.25, 0.35, 7.5)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CylinderMesh_freight_wheel")
+material_override = SubResource("Material_freight_wheels")

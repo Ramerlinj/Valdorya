@@ -190,7 +190,7 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Añadir un tablero funcional mínimo de instrumentación en la consola.
 - [x] Dividir la vía en tramos para saber si están libres u ocupados.
 - [x] Añadir semáforos verde/amarillo/rojo con iconos y avisos sonoros de alto/precaución.
-- [ ] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
+- [x] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
 - [ ] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
   reparable.
 - [ ] Crear letreros de velocidad máxima antes de las curvas.
@@ -217,12 +217,14 @@ recorrido allí. La vía de prueba ahora se divide en seis bloques de 10 m; su e
 considera la longitud aproximada del tren y actualiza la señal de cada entrada: rojo si el bloque
 está ocupado, amarillo si el siguiente bloque está ocupado y verde si ambos están libres. Cada
 aspecto tiene una forma geométrica distinguible y los cambios a rojo/amarillo reproducen
-un aviso espacial breve. Se comprobaron visualmente las tres formas y mediante pruebas la transición
-de aspectos, la ocupación/liberación y la reproducción de audio. Es una visualización de ocupación,
-no un sistema de autorización que impida entrar a un bloque ocupado ni contempla aún un tren
-independiente. El tramo y sus distancias son provisionales: no incluye curvas ni una salida posterior
-de Pinoazul. Siguen pendientes el tren de carga, la colisión/daño al ignorar un rojo, curvas y
-descarrilamiento con recuperación.
+un aviso espacial breve. Se comprobaron mediante pruebas la transición de aspectos, la
+ocupación/liberación y la reproducción de audio. Ahora aparece un tren de carga de blockout
+controlado por el juego: avanza hacia Pinoazul, muestra «CEDA EL PASO», ocupa los mismos bloques
+y los libera tras una parada breve. La ocupación se registra por tren para que liberar la carga
+no borre la del tren del jugador. Sus velocidades y tiempos son provisionales. La señalización
+sigue siendo informativa, no detiene al jugador ante un rojo, y aún no hay colisión, vía de cruce
+ni apartadero. El tramo es recto y no tiene una salida posterior de Pinoazul. Siguen pendientes
+la colisión/daño al ignorar un rojo, curvas y descarrilamiento con recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.

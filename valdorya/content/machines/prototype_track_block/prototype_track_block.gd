@@ -33,6 +33,7 @@ const CAUTION_ALERT_STREAM: AudioStream = preload(
 var is_occupied: bool = false
 var signal_aspect: SignalAspect = SignalAspect.RED
 var _invalid_interval_reported: bool = false
+var _occupants: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -66,7 +67,11 @@ func set_signal_aspect(aspect: SignalAspect, play_alert: bool = true) -> void:
 
 
 ## Updates occupancy when the train footprint intersects this block.
-func update_occupancy(train_front_distance: float, train_rear_distance: float) -> void:
+func update_occupancy(
+	train_front_distance: float,
+	train_rear_distance: float,
+	occupant_id: StringName = &"player_train"
+) -> void:
 	if not _has_valid_interval():
 		_mark_invalid_interval(true)
 		return
@@ -75,10 +80,23 @@ func update_occupancy(train_front_distance: float, train_rear_distance: float) -
 		train_front_distance >= start_route_distance
 		and train_rear_distance <= end_route_distance
 	)
-	if should_be_occupied == is_occupied:
+	set_occupant_present(occupant_id, should_be_occupied)
+
+
+## Adds or releases one train without overwriting other occupants in the block.
+func set_occupant_present(occupant_id: StringName, is_present: bool) -> void:
+	if not _has_valid_interval():
+		_mark_invalid_interval(true)
 		return
 
-	is_occupied = should_be_occupied
+	var was_occupied: bool = is_occupied
+	if is_present:
+		_occupants[occupant_id] = true
+	else:
+		_occupants.erase(occupant_id)
+	is_occupied = not _occupants.is_empty()
+	if was_occupied == is_occupied:
+		return
 	_update_signal_visuals()
 	occupancy_changed.emit(StringName(name), is_occupied)
 
