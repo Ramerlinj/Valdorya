@@ -191,7 +191,7 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Dividir la vía en tramos para saber si están libres u ocupados.
 - [x] Añadir semáforos verde/amarillo/rojo con iconos y avisos sonoros de alto/precaución.
 - [x] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
-- [ ] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
+- [x] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
   reparable.
 - [ ] Crear letreros de velocidad máxima antes de las curvas.
 - [ ] Añadir avisos graduales de exceso de velocidad en el tablero y en el movimiento del tren.
@@ -221,10 +221,17 @@ un aviso espacial breve. Se comprobaron mediante pruebas la transición de aspec
 ocupación/liberación y la reproducción de audio. Ahora aparece un tren de carga de blockout
 controlado por el juego: avanza hacia Pinoazul, muestra «CEDA EL PASO», ocupa los mismos bloques
 y los libera tras una parada breve. La ocupación se registra por tren para que liberar la carga
-no borre la del tren del jugador. Sus velocidades y tiempos son provisionales. La señalización
-sigue siendo informativa, no detiene al jugador ante un rojo, y aún no hay colisión, vía de cruce
-ni apartadero. El tramo es recto y no tiene una salida posterior de Pinoazul. Siguen pendientes
-la colisión/daño al ignorar un rojo, curvas y descarrilamiento con recuperación.
+no borre la del tren del jugador. Sus velocidades, tiempos y 65 puntos de daño son provisionales. La señalización
+sigue siendo informativa; avanzar a suficiente velocidad hasta alcanzar la huella de ruta del
+tren de carga provoca un contacto aproximado por distancia, frena en el punto de contacto y daña
+el acople delantero. El tren espera a que la carga despeje la vía antes de aceptar otra marcha.
+La consola y el HUD mantienen visible el estado dañado hasta repararlo. El acople expone una
+operación `repair()`, pero la interacción para repararlo se implementará en el Hito 6.
+Frenar al ver rojo evita el choque. No se usan cuerpos
+físicos de colisión entre los trenes: el cálculo es provisional y se limita a este tramo recto.
+El carguero aún circula en el mismo sentido y no hay vía de cruce ni apartadero, así que el criterio
+de encontrarse/pasarse con él sigue pendiente. Tampoco hay una salida posterior de Pinoazul;
+siguen pendientes los letreros y riesgos de curva y el descarrilamiento con recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.

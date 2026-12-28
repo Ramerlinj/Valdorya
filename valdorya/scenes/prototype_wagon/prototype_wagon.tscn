@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://efifilsknvfa" path="res://content/machines/prototype_train/prototype_train_motion.gd" id="3_train_motion"]
 [ext_resource type="PackedScene" uid="uid://drnkmavf10p24" path="res://content/machines/prototype_track_block/prototype_track_block.tscn" id="4_track_block"]
 [ext_resource type="PackedScene" uid="uid://7072ykiqwrfo" path="res://content/machines/prototype_freight_train/prototype_freight_train.tscn" id="5_freight_train"]
+[ext_resource type="Script" uid="uid://cc84cu1mo2msx" path="res://content/machines/prototype_train/prototype_train_damageable_component.gd" id="6_damageable_component"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -177,7 +178,7 @@ light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label")]
+[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label", "damageable_component")]
 sync_to_physics = true
 script = ExtResource("3_train_motion")
 travel_speed = 1.2
@@ -185,6 +186,7 @@ cab_collision_body = NodePath("../CabCollisionBody")
 route_root = NodePath("../TrainRoute")
 track_blocks_root = NodePath("../TrackBlocks")
 control_panel_label = NodePath("WagonMeshes/ControlPanelDisplay")
+damageable_component = NodePath("DamageableCoupling")
 
 [node name="CabCollisionBody" type="AnimatableBody3D" parent="."]
 sync_to_physics = true
@@ -687,3 +689,8 @@ start_route_distance = 44.0
 exit_route_distance = 60.0
 travel_speed = 1.6
 station_dwell_seconds = 8.0
+
+[node name="DamageableCoupling" type="Node" parent="WagonBody"]
+script = ExtResource("6_damageable_component")
+component_display_name = "Acople delantero"
+current_integrity = 100.0

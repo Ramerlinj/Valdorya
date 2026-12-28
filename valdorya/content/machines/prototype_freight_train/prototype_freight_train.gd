@@ -81,6 +81,9 @@ func _physics_process(delta: float) -> void:
 		if is_zero_approx(_dwell_remaining):
 			_clear_route()
 
+	if _state != State.CLEARED:
+		_check_player_train_collision()
+
 
 func _update_train_transform() -> void:
 	global_position = route_motion.get_route_position_at_distance(_route_distance)
@@ -106,9 +109,20 @@ func _update_block_occupancy() -> void:
 		)
 
 
+func _check_player_train_collision() -> void:
+	if not is_instance_valid(route_motion):
+		return
+
+	var freight_rear_distance: float = _route_distance - FREIGHT_REAR_EXTENT
+	if route_motion.get_front_route_distance() >= freight_rear_distance:
+		route_motion.handle_freight_collision(freight_rear_distance)
+
+
 func _clear_route() -> void:
 	for track_block: PrototypeTrackBlock in _track_blocks:
 		track_block.set_occupant_present(OCCUPANT_ID, false)
+	if is_instance_valid(route_motion):
+		route_motion.release_freight_collision_wait()
 	_state = State.CLEARED
 	visible = false
 	set_physics_process(false)

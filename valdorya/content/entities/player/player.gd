@@ -29,6 +29,7 @@ const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 @export var interaction_prompt: Label
 @export var train_speed_label: Label
 @export var route_status_label: Label
+@export var damage_status_label: Label
 @export var pause_menu: PrototypePauseMenu
 @export var train_motion: PrototypeTrainMotion
 
@@ -50,10 +51,11 @@ func _ready() -> void:
 		or not is_instance_valid(interaction_prompt)
 		or not is_instance_valid(train_speed_label)
 		or not is_instance_valid(route_status_label)
+		or not is_instance_valid(damage_status_label)
 		or not is_instance_valid(pause_menu)
 	):
 		push_error(
-			"PrototypePlayer requires Head, InteractionRay, InteractionTool, InteractionPrompt, SpeedLabel, RouteStatusLabel, and PauseMenu references."
+			"PrototypePlayer requires Head, interaction references, HUD labels, and PauseMenu."
 		)
 		set_process(false)
 		set_physics_process(false)
@@ -73,8 +75,13 @@ func _ready() -> void:
 	if is_instance_valid(train_motion):
 		train_motion.travel_speed_changed.connect(_on_train_speed_changed)
 		train_motion.route_status_changed.connect(_on_route_status_changed)
+		if is_instance_valid(train_motion.damageable_component):
+			train_motion.damageable_component.integrity_changed.connect(
+				_on_train_component_integrity_changed
+			)
 		_on_train_speed_changed(train_motion.travel_speed)
 		_on_route_status_changed(train_motion.get_route_status())
+	_update_train_damage_status()
 
 
 func _process(delta: float) -> void:
@@ -85,6 +92,13 @@ func _process(delta: float) -> void:
 func _update_interaction_target() -> void:
 	interaction_ray.force_raycast_update()
 	_current_interactable = null
+	if (
+		is_instance_valid(train_motion)
+		and _is_near_driver_controls()
+		and train_motion.is_waiting_for_freight_clear()
+	):
+		interaction_prompt.text = "Espera a que el tren de carga despeje la vía"
+		return
 
 	var collider: Object = interaction_ray.get_collider()
 	if collider is Interactable:
@@ -93,6 +107,8 @@ func _update_interaction_target() -> void:
 	elif _is_near_driver_controls():
 		if not train_motion.has_route():
 			interaction_prompt.text = "Ruta no disponible"
+		elif train_motion.is_waiting_for_freight_clear():
+			interaction_prompt.text = "Espera a que el tren de carga despeje la vía"
 		elif train_motion.is_route_complete():
 			interaction_prompt.text = (
 				"Recorrido terminado · " + train_motion.get_route_status()
@@ -109,6 +125,25 @@ func _on_train_speed_changed(speed: float) -> void:
 
 func _on_route_status_changed(status: String) -> void:
 	route_status_label.text = status
+
+
+func _on_train_component_integrity_changed(
+	_current_integrity: float,
+	_maximum_integrity: float
+) -> void:
+	_update_train_damage_status()
+
+
+func _update_train_damage_status() -> void:
+	if (
+		not is_instance_valid(damage_status_label)
+		or not is_instance_valid(train_motion)
+		or not is_instance_valid(train_motion.damageable_component)
+	):
+		return
+
+	damage_status_label.text = train_motion.damageable_component.get_status_text()
+	damage_status_label.visible = not damage_status_label.text.is_empty()
 
 
 func _is_near_driver_controls() -> bool:
@@ -234,6 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and _is_near_driver_controls()
 		and train_motion.has_route()
 		and not train_motion.is_route_complete()
+		and not train_motion.is_waiting_for_freight_clear()
 	):
 		train_motion.increase_target_speed()
 		get_viewport().set_input_as_handled()

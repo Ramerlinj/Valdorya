@@ -7,6 +7,7 @@ class_name PrototypeTrainMotion
 signal travel_speed_changed(speed: float)
 signal route_status_changed(status: String)
 signal station_arrived(station_name: String)
+signal freight_collision_occurred(component_name: String, remaining_integrity: float)
 
 const MAX_TRAVEL_SPEED: float = 6.0
 const THROTTLE_STEP: float = 0.6
@@ -17,12 +18,14 @@ const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
 const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
 const OCCUPANT_ID: StringName = &"player_train"
+const FREIGHT_COLLISION_DAMAGE: float = 65.0
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
 @export var cab_collision_body: AnimatableBody3D
 @export var route_root: Node3D
 @export var track_blocks_root: Node3D
 @export var control_panel_label: Label3D
+@export var damageable_component: PrototypeTrainDamageableComponent
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
@@ -32,6 +35,7 @@ var _route_point_index: int = 0
 var _route_distance_travelled: float = 0.0
 var _at_station: bool = false
 var _route_status: String = ""
+var _waiting_for_freight_clear: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +45,13 @@ func _ready() -> void:
 			if child is PrototypeTrackBlock:
 				_track_blocks.append(child as PrototypeTrackBlock)
 	_track_blocks.sort_custom(Callable(self, "_compare_track_blocks_by_start_distance"))
+
+	if not is_instance_valid(damageable_component):
+		_disable_for_invalid_route(
+			"PrototypeTrainMotion requires a damageable component for freight collisions."
+		)
+		return
+	damageable_component.integrity_changed.connect(_on_damageable_integrity_changed)
 
 	if not is_instance_valid(route_root):
 		_disable_for_invalid_route(
@@ -129,6 +140,64 @@ func _update_track_block_occupancy(play_alerts: bool = true) -> void:
 			next_block_occupied,
 			play_alerts
 		)
+
+
+## Stops at the freight train's rear and damages the front coupling.
+func handle_freight_collision(freight_rear_route_distance: float) -> void:
+	if _waiting_for_freight_clear:
+		return
+
+	var contact_route_distance: float = maxf(
+		freight_rear_route_distance - TRAIN_FRONT_EXTENT,
+		0.0
+	)
+	var contact_position: Vector3 = get_route_position_at_distance(contact_route_distance)
+	global_position = contact_position
+	if is_instance_valid(cab_collision_body):
+		cab_collision_body.global_position = contact_position
+	_route_distance_travelled = contact_route_distance
+
+	travel_speed = 0.0
+	_target_speed = 0.0
+	_speed_control_enabled = true
+	_waiting_for_freight_clear = true
+	damageable_component.apply_damage(FREIGHT_COLLISION_DAMAGE)
+	_set_route_status(
+		"Colisión: %s dañado" % damageable_component.component_display_name.to_lower()
+	)
+	_update_track_block_occupancy()
+	travel_speed_changed.emit(travel_speed)
+	freight_collision_occurred.emit(
+		damageable_component.component_display_name,
+		damageable_component.current_integrity
+	)
+
+
+## Allows the train to depart after the freight train releases the route.
+func release_freight_collision_wait() -> void:
+	if not _waiting_for_freight_clear:
+		return
+
+	_waiting_for_freight_clear = false
+	_set_route_status(_get_route_status())
+	_update_control_panel()
+
+
+## Reports whether the train is held for the freight train to clear.
+func is_waiting_for_freight_clear() -> bool:
+	return _waiting_for_freight_clear
+
+
+## Returns the route distance at the front of the player train.
+func get_front_route_distance() -> float:
+	return _route_distance_travelled + TRAIN_FRONT_EXTENT
+
+
+func _on_damageable_integrity_changed(
+	_current_integrity: float,
+	_maximum_integrity: float
+) -> void:
+	_update_control_panel()
 
 
 func _update_route_stop_speed_limit() -> void:
@@ -229,6 +298,13 @@ func _update_control_panel() -> void:
 	if not is_instance_valid(control_panel_label):
 		return
 
+	var damage_status: String = ""
+	if (
+		is_instance_valid(damageable_component)
+		and damageable_component.is_damaged()
+	):
+		damage_status = "\n" + damageable_component.get_status_text()
+
 	var train_state: String = "MANTENIENDO"
 	if is_zero_approx(travel_speed) and is_zero_approx(_target_speed):
 		train_state = "PARADO"
@@ -250,8 +326,14 @@ func _update_control_panel() -> void:
 		panel_route_status = panel_route_status.to_upper()
 
 	control_panel_label.text = (
-		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s"
-		% [travel_speed, _target_speed, train_state, panel_route_status]
+		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s"
+		% [
+			travel_speed,
+			_target_speed,
+			train_state,
+			panel_route_status,
+			damage_status
+		]
 	)
 
 
@@ -306,7 +388,7 @@ func get_route_position_at_distance(route_distance: float) -> Vector3:
 
 ## Raises the requested speed by one throttle notch.
 func increase_target_speed() -> void:
-	if not has_route() or is_route_complete():
+	if not has_route() or is_route_complete() or _waiting_for_freight_clear:
 		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
 		_target_speed = travel_speed
