@@ -1,0 +1,5 @@
+# Local OpenCode skills and workspace-only configuration
+/.opencode/
+
+# Godot editor cache
+**/.godot/

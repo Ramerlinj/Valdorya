@@ -1,0 +1,370 @@
+# Plan de desarrollo — El Expreso de la Aurora
+
+- **Proyecto:** Valdorya
+- **Versión del plan:** 0.2
+- **Motor:** Godot 4
+- **Modelado 3D:** Blender
+- **Documento narrativo:** [`../HISTORIA_BASE.md`](../HISTORIA_BASE.md)
+- **Skills disponibles:** [`../.opencode/skills/`](../.opencode/skills/)
+
+Este plan convierte la historia acordada en hitos verificables. Primero se construirá una
+rebanada pequeña que se pueda jugar; después se ampliará con mantenimiento, peligros, economía
+y contenido. Las cifras de velocidad, precios y tiempos se decidirán probando el juego, no a
+ojo.
+
+## 1. Estado actual
+
+- [x] Existe el proyecto Godot en `valdorya/`.
+- [x] El archivo `project.godot` identifica el proyecto como **Valdorya**.
+- [x] La configuración del proyecto declara Godot **4.8**, renderer **Forward Plus** y
+  **Jolt Physics**.
+- [x] La historia base está en `../HISTORIA_BASE.md`.
+- [x] Las seis skills de diseño de juego están instaladas en `../.opencode/skills/`.
+- [x] Godot y Blender están descargados y abiertos/en ejecución, según confirma el usuario.
+- [x] Godot y Blender se pueden invocar desde la terminal: Godot 4.8 y Blender 5.3.1.
+- [x] Se creó `scenes/prototype_wagon/prototype_wagon.tscn` como escena principal del prototipo.
+- [x] Se añadieron jugador FPS, acciones reasignables de `InputMap`, raycast de interacción y
+  palanca de prueba.
+- [x] Movimiento, colisión con el suelo, raycast, interacción, feedback y antirrepetición pasan
+  una prueba automatizada.
+- [x] Scripts y escenas pasan los validadores de Godot; el arranque headless no muestra errores.
+- [x] Se inicializó Git en la raíz del espacio de trabajo; `.opencode/` y la caché `.godot/` se
+  excluyen del repositorio.
+- [x] El usuario eligió crear `Ramerlinj/Valdorya` público y autorizó habilitar temporalmente la
+  escritura de GitHub.
+- [ ] Confirmar la conexión con Blender MCP y probar una exportación sencilla a `.glb`.
+- [ ] Revisar sensibilidad del ratón y comodidad en una prueba manual con ventana.
+- [ ] Crear el repositorio remoto y subir el primer commit validado.
+
+> **Nota de alcance:** existe ya un blockout jugable del vagón, sin modelos finales ni
+> multijugador. El prototipo se ejecuta en Godot 4.8 y mantiene Forward Plus y Jolt existentes.
+
+## 2. Equipo de desarrollo y revisión
+
+- **Implementación y coordinación — agente principal:** descompone hitos, modifica el proyecto,
+  ejecuta las validaciones y mantiene este plan al día.
+- **Ingeniero revisor exigente — agente auditor:** trabaja en modo de solo lectura y revisa cada
+  cambio relevante; reporta bloqueantes, riesgos y mejoras con archivo, motivo y corrección
+  verificable. No modifica archivos por su cuenta.
+- **Prueba visual y funcional:** cada cambio de escena se valida en Godot y, cuando sea posible,
+  con captura de pantalla. No se considera terminado solo porque el parser lo acepte.
+- **Publicación incremental:** cada hito cerrado se prepara en un commit separado y se sube a
+  `Ramerlinj/Valdorya` después de pasar revisión y pruebas; la escritura se desactiva al terminar
+  cada publicación.
+
+## 3. Visión y alcance
+
+### Juego acordado
+
+- Aventura cooperativa mágica en 3D para **1–4 jugadores en línea**.
+- Cámara en **primera persona**; se puede caminar por el tren mientras avanza.
+- Tren alpino antiguo de vapor y carbón, con estilo de cuento estilizado.
+- Cooperación flexible entre Maquinista, Fogonero/Mecánico, Señalero/Cartógrafo y Afinador de
+  ruta.
+- Pasajeros con conversaciones breves, elecciones y encargos opcionales.
+- Riesgos ferroviarios legibles: semáforos, trenes de tráfico, límites de curva, averías y
+  desprendimientos.
+- Sin combate como mecánica central.
+
+### Objetivo del primer vertical slice
+
+Completar un viaje corto de **Puerto Bruma a Pinoazul**:
+
+1. Preparar El Lucero y recibir a Lía con el correo.
+2. Salir y aprender a regular velocidad y freno.
+3. Respetar un semáforo y ceder el paso a un tren de carga.
+4. Recorrer los vagones en primera persona y observar el paisaje.
+5. Detenerse en Pinoazul, asegurar el tren y accionar la palanca central de puertas.
+6. Entregar la carta de Mara a la campanera, reactivar el farol y cobrar una recompensa
+   compartida.
+7. Comprar una mejora sencilla en la tienda de la estación.
+
+El tutorial enseña señales y frenado sin provocar un choque. Los descarrilamientos y
+desprendimientos se incorporarán después, cuando los controles ya se entiendan.
+
+### Fuera del primer prototipo
+
+- Campaña completa y todas las estaciones de Valdoria.
+- Combate.
+- Simulación detallada de una caldera real.
+- Servidores públicos, emparejamiento global o economía persistente.
+- Necesidades constantes de pasajeros como hambre o comodidad.
+- Arte final de todos los vagones, personajes y paisajes.
+
+## 4. Reglas de trabajo
+
+- [ ] Mantener `../HISTORIA_BASE.md` como referencia narrativa.
+- [ ] Probar movimiento, escala e interacción con bloques simples antes de producir arte final.
+- [ ] Sincronizar en red los sistemas importantes desde el prototipo; no añadir multijugador al
+  final.
+- [ ] Mantener la simulación del tren bajo una autoridad clara en la partida para que todos
+  vean la misma velocidad, señales, puertas y averías.
+- [ ] Evitar que una avería, falta de dinero o tarea de rol bloquee la campaña.
+- [ ] Enseñar cada peligro con aviso antes de usarlo como prueba.
+- [ ] Revisar visualmente los modelos en Blender y dentro de Godot; no dar un asset por terminado
+  solo porque exportó.
+- [ ] Registrar fuente y licencia de cualquier asset externo.
+- [ ] No instalar plugins, paquetes o servicios de pago sin confirmar que hacen falta.
+
+## 5. Hitos y tareas
+
+### Hito 0 — Comprobar el entorno y proteger el proyecto
+
+- [x] Identificar la versión exacta de Godot que abre `valdorya/project.godot`.
+- [x] Localizar Godot y Blender y comprobar que responden desde la terminal.
+- [x] Confirmar que el proyecto importa y abre sin errores.
+- [ ] Confirmar Blender MCP en una sesión de Blender abierta.
+- [ ] Probar una malla sencilla: crearla, verla desde varios ángulos y exportarla como `.glb`.
+- [ ] Confirmar que Godot importa ese `.glb` correctamente.
+- [x] Revisar exclusiones de Git e inicializar el repositorio local en la raíz del espacio de
+  trabajo.
+- [ ] Crear y publicar el primer commit del prototipo como respaldo inicial.
+
+**Criterio de salida:** Godot abre el proyecto existente; Blender puede exportar un modelo de
+prueba que Godot importa; se conoce cómo ejecutar ambos para validar cambios.
+
+### Hito 1 — Esqueleto jugable y primera persona
+
+- [x] Crear una escena principal de prueba y una escena reutilizable de jugador.
+- [x] Implementar movimiento en primera persona, cámara, colisiones y controles de `InputMap`.
+- [x] Añadir interacción contextual con rayo, indicación en HUD y feedback de la palanca.
+- [ ] Mostrar manos/herramientas solo durante las interacciones.
+- [ ] Crear ajustes para reducir el movimiento de cámara.
+- [x] Construir un vagón gris de blockout, con medidas iniciales más cercanas a un coche de
+  pasajeros.
+- [ ] Hacer que el jugador camine por el vagón mientras este se mueve.
+- [ ] Aplicar balanceo perceptible del tren, cuidando que no interfiera con apuntar o interactuar.
+- [x] Añadir una palanca interactiva de prueba y verificar el alcance del raycast.
+
+**Criterio de salida:** se puede recorrer un vagón en primera persona, interactuar con una
+palanca y distinguir el movimiento del tren sin mareo excesivo.
+
+### Hito 2 — Prueba temprana de multijugador
+
+- [ ] Crear una partida de prueba con un anfitrión y un cliente.
+- [ ] Replicar posición y orientación de los jugadores.
+- [ ] Replicar una interacción compartida, empezando por la palanca de prueba.
+- [ ] Definir qué instancia tiene autoridad sobre el estado del tren y sus sistemas.
+- [ ] Replicar posición/velocidad del tren y cambios de estado de puertas y controles.
+- [ ] Probar desconexión y reconexión básica sin corromper la sesión.
+- [ ] Verificar que la base funcione con 1–4 jugadores, aunque el primer test use dos.
+- [ ] Documentar diferencias entre prueba local/LAN y futura conexión por Internet.
+
+**Criterio de salida:** dos jugadores pueden entrar a la misma prueba, verse, caminar y accionar
+un control cuyo resultado se sincroniza.
+
+**Dependencia externa futura:** Godot puede servir para las primeras pruebas de red. Para
+sesiones públicas por Internet podría hacer falta resolver lobby, relay o alojamiento. No se
+elegirá ni instalará un servicio externo hasta probar el prototipo y acordar la necesidad.
+
+### Hito 3 — Tren, cabina y operación ferroviaria
+
+- [ ] Construir el blockout de locomotora, cabina y un vagón de pasajeros.
+- [ ] Definir el recorrido del tren con puntos de ruta y estaciones.
+- [ ] Implementar avance híbrido: el tren sigue la ruta y la tripulación controla velocidad y
+  freno.
+- [ ] Añadir freno seguro de estación.
+- [ ] Añadir indicador de velocidad y tablero funcional mínimo.
+- [ ] Dividir la vía en tramos para saber si están libres u ocupados.
+- [ ] Añadir semáforos verde/amarillo/rojo, acompañados por iconos y avisos sonoros.
+- [ ] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
+- [ ] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
+  reparable.
+- [ ] Crear letreros de velocidad máxima antes de las curvas.
+- [ ] Añadir avisos graduales de exceso de velocidad en el tablero y en el movimiento del tren.
+- [ ] Implementar descarrilamiento solo al superar claramente el margen peligroso.
+- [ ] Al descarrilar, reiniciar desde la última estación.
+- [ ] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
+  antes de medirlas.
+
+**Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
+tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
+
+### Hito 4 — Estaciones, puertas y pasajeros
+
+- [ ] Crear un andén de prueba y alinear/detener el tren en él.
+- [ ] Implementar la secuencia de parada: freno seguro, palanca central, puertas y confirmación
+  antes de partir.
+- [ ] Permitir que cualquier tripulante opere la palanca central.
+- [ ] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
+  papeles, sin expulsar a pasajeros o jugadores.
+- [ ] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
+- [ ] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
+- [ ] Crear a Lía, aprendiz de correo, y la entrega recurrente.
+- [ ] Crear a la campanera de Pinoazul como vieja amiga de Mara.
+- [ ] Añadir respuesta de la campana y reactivación del primer farol.
+
+**Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
+con Lía y termina la primera entrega.
+
+### Hito 5 — Misiones, dinero y tiendas
+
+- [ ] Crear objetivos de misión con estado claro: aceptar, completar y cobrar.
+- [ ] Implementar bolsa de correo y entrega de la carta de Mara.
+- [ ] Añadir encargos opcionales de habitantes y pasajeros.
+- [ ] Crear un fondo de dinero compartido por la tripulación.
+- [ ] Añadir tienda sencilla disponible en la estación.
+- [ ] Vender carbón, repuestos básicos y una mejora/decoración local.
+- [ ] Añadir reparación de emergencia temporal cuando falte dinero para una pieza esencial.
+- [ ] Ajustar recompensas y precios para que las misiones principales permitan continuar sin
+  repetir trabajos por obligación.
+
+**Criterio de salida:** completar la primera misión acredita dinero compartido y permite comprar
+algo útil sin riesgo de bloquear la partida.
+
+### Hito 6 — Carbón, averías y reparaciones
+
+- [ ] Añadir reserva de carbón y un indicador comprensible.
+- [ ] Permitir reponer carbón en estaciones.
+- [ ] Dar al Fogonero tareas breves de atención a la caldera durante algunos trayectos.
+- [ ] Implementar estados para frenos, caldera, faroles y acoples.
+- [ ] Crear avisos visuales/sonoros antes de fallos importantes.
+- [ ] Permitir caminar hasta el componente afectado y repararlo con una interacción corta.
+- [ ] Dar ventaja al Mecánico sin impedir que otros jugadores colaboren.
+- [ ] Sincronizar averías y reparaciones entre clientes.
+- [ ] Probar que una avería no impida llegar a una estación ni continuar en solitario.
+
+**Criterio de salida:** una falla avisada se reconoce, se repara en el tren y su resultado es
+igual para toda la tripulación.
+
+### Hito 7 — Eventos de ruta y peligros
+
+- [ ] Crear una curva de prueba con letrero de velocidad máxima.
+- [ ] Afinar el aviso, el balanceo y el umbral de descarrilamiento.
+- [ ] Crear un evento de desprendimiento que avise de piedras en la vía.
+- [ ] Detener el tren antes del obstáculo y asegurar frenos.
+- [ ] Permitir que cualquier integrante salga con una pala y limpie la vía.
+- [ ] Permitir al resto hacer guardia o esperar sin obligar a realizar una tarea simultánea.
+- [ ] Ajustar el evento a 1–4 jugadores y a la opción de ayudante NPC.
+- [ ] Verificar que abrir una puerta a velocidad alta sea una decisión de ambiente, no una
+  muerte o caída injusta.
+- [ ] Alternar calma, aviso, evento y respiro; no encadenar peligros continuamente.
+
+**Criterio de salida:** curva y desprendimiento se entienden por sus avisos, se pueden superar
+en solitario y cooperativo, y sus consecuencias son recuperables.
+
+### Hito 8 — Roles y juego en solitario
+
+- [ ] Implementar las cuatro especialidades propuestas:
+  - [ ] Maquinista: velocidad, freno y silbato.
+  - [ ] Fogonero/Mecánico: carbón, presión e inspección/reparación.
+  - [ ] Señalero/Cartógrafo: semáforos, tráfico, mapa y desvíos.
+  - [ ] Afinador de ruta: Resonancia, faroles y anomalías.
+- [ ] Dar a cada especialidad una herramienta propia y ventajas pequeñas.
+- [ ] Permitir que cualquier integrante apoye tareas de otro rol.
+- [ ] Permitir elegir/cambiar especialidad en estaciones.
+- [ ] Añadir mejoras de herramientas con dinero del fondo común.
+- [ ] Permitir combinar varios puestos cuando hay menos de cuatro jugadores.
+- [ ] Añadir ayudante NPC opcional para partidas en solitario.
+- [ ] Si se desactiva el NPC, simplificar tareas rutinarias sin quitar decisiones al jugador.
+
+**Criterio de salida:** las especialidades se sienten distintas, pero ninguna composición de
+grupo bloquea misiones.
+
+### Hito 9 — Arte 3D en Blender
+
+- [ ] Acordar escala en metros, proporciones del jugador y dimensiones de vagones/puertas.
+- [ ] Aprobar una referencia visual de cuento alpino: hierro oscuro, madera, cobre, latón,
+  carbón y luz cálida.
+- [ ] Crear primero una versión blockout y probarla en primera persona en Godot.
+- [ ] Modelar una cabina modular con palancas, medidores, caldera y espacio de circulación.
+- [ ] Modelar un vagón de pasajeros y un vagón panorámico modular.
+- [ ] Modelar la locomotora exterior y separar piezas importantes para animación/daño.
+- [ ] Modelar bogies/ruedas, acoples, puertas, señales, palanca, pala y objetos de estación.
+- [ ] Crear un personaje jugador estilizado y animaciones de caminar, interactuar, palear y
+  operar controles.
+- [ ] Crear Lía, la campanera y una tripulación de tren de carga con assets reutilizables.
+- [ ] Crear kits de entorno: rieles, durmientes, postes, andenes, rocas, pinos y elementos de
+  montaña.
+- [ ] Exportar modelos como `.glb` e importarlos con escala, materiales, colisiones y nombres
+  verificados.
+- [ ] Registrar procedencia y licencia de todo asset externo.
+- [ ] Optimizar detalle, materiales y colisiones después de probarlo en Godot.
+
+**Criterio de salida:** el tren se reconoce desde fuera y sus espacios de primera persona son
+legibles, cómodos y compatibles con las interacciones.
+
+### Hito 10 — Interfaz, audio y accesibilidad
+
+- [ ] Crear HUD mínimo: velocidad actual, límite próximo, estado del semáforo, carbón,
+  objetivo y avisos.
+- [ ] No comunicar peligros solo con color; combinar icono/texto/forma y sonido.
+- [ ] Crear subtítulos y ajustes de tamaño de texto/contraste.
+- [ ] Añadir controles de intensidad de balanceo y sacudidas de cámara.
+- [ ] Crear buses separados para música, efectos, ambiente e interfaz.
+- [ ] Añadir sonidos de vapor, carbón, frenos, semáforos, silbato, puertas y viento.
+- [ ] Añadir feedback visual y sonoro para reparar, entregar correo, completar una misión y
+  reactivar una campana.
+- [ ] Añadir música adaptable de manera moderada para viaje, peligro y llegada.
+
+**Criterio de salida:** el jugador entiende el estado del tren sin leer una interfaz saturada y
+puede reducir los efectos de movimiento.
+
+### Hito 11 — Contenido narrativo y expansión
+
+- [ ] Implementar el prólogo de Puerto Bruma.
+- [ ] Completar la misión *La carta que esperaba la vía*.
+- [ ] Añadir la campanera de Pinoazul y el primer farol local.
+- [ ] Crear una tripulación de tren de carga recurrente.
+- [ ] Desarrollar Campanario del Viento, Lago de los Reflejos y Nievehonda como paradas
+  posteriores.
+- [ ] Introducir gradualmente el misterio de la Cumbre del Alba.
+- [ ] Añadir conversaciones breves y encargos de pasajeros recurrentes.
+- [ ] Ampliar el tren con vagones, decoración y mejoras funcionales.
+
+**Criterio de salida:** cada nueva parada añade una señal, personaje o situación que expande el
+misterio y no repite exactamente el mismo evento.
+
+### Hito 12 — Pruebas, rendimiento y entrega
+
+- [ ] Abrir/importar el proyecto desde la versión de Godot objetivo sin errores.
+- [ ] Probar arranque y escenas principales.
+- [ ] Probar movimiento, colisiones e interacción a distintas tasas de fotogramas.
+- [ ] Probar una sesión con 1, 2 y 4 jugadores.
+- [ ] Probar pérdida de conexión, autoridad del tren y recuperación de estado.
+- [ ] Probar los casos de señal roja, exceso de velocidad, avería, reparación y desprendimiento.
+- [ ] Verificar checkpoint de última estación al descarrilar.
+- [ ] Verificar que la economía no genere bloqueos.
+- [ ] Revisar visualmente cada escena en ejecución y tomar capturas de los hitos.
+- [ ] Medir rendimiento y reducir geometría, materiales, luces y efectos si hace falta.
+- [ ] Preparar instrucciones para ejecutar el proyecto y registrar limitaciones conocidas.
+
+## 6. Orden recomendado de ejecución
+
+1. **Verificar herramientas y proyecto existente.**
+2. **Primera persona + blockout de un vagón.**
+3. **Prueba de red con anfitrión y cliente.**
+4. **Control del tren, señales y tráfico de carga.**
+5. **Estación, puertas, pasajeros y primera misión.**
+6. **Carbón, averías, tiendas y economía.**
+7. **Curvas, descarrilamiento y desprendimientos.**
+8. **Modelos finales, animación, audio y pulido.**
+9. **Pruebas de 1–4 jugadores y preparación de la siguiente ruta.**
+
+El arte final puede avanzar en paralelo solo después de aprobar escala y blockout; no se deben
+detallar vagones cuya distribución jugable todavía está cambiando.
+
+## 7. Dependencias y riesgos
+
+| Riesgo | Medida prevista |
+|---|---|
+| El movimiento del tren marea en primera persona | Balanceo marcado como opción por defecto, con ajuste para reducir movimiento |
+| Una interacción no se sincroniza igual entre jugadores | Probar red antes de crear muchas misiones y mantener autoridad clara del tren |
+| Los peligros se sienten injustos | Letreros, avisos progresivos, tutorial sin castigo y reinicio en última estación |
+| Una reparación o la falta de dinero bloquea el viaje | Parche de emergencia y repuestos esenciales en todas las estaciones |
+| Hay demasiadas tareas simultáneas | Pocos eventos por trayecto, escalado a jugadores y ayudante NPC opcional |
+| Los modelos se construyen a escala incorrecta | Fijar metros y validar el blockout desde la cámara del jugador |
+| El ejecutable no está disponible en terminal | Localizar su ruta o integrar la aplicación antes de automatizar pruebas |
+| El juego público por Internet necesita infraestructura | Probar primero host/cliente; decidir relay/lobby después, sin instalar servicios de pago aún |
+
+## 8. Instalaciones y herramientas externas
+
+**No hace falta instalar nada más para empezar el prototipo.** El proyecto ya declara Godot 4.8,
+Forward Plus y Jolt; Blender y las skills de diseño forman parte del flujo previsto. Aunque ambas
+aplicaciones están abiertas, los comandos `godot` y `blender` no aparecieron en el `PATH` de esta
+terminal durante la revisión. Conviene localizar sus ejecutables para automatizar validaciones y
+confirmar Blender MCP para exportar modelos desde el flujo integrado.
+
+Un servicio externo de lobby/relay solo se evaluará cuando la prueba host/cliente esté lista y
+sepamos si queremos partidas públicas por Internet. Se consultará antes de instalar plugins,
+paquetes o servicios de pago.

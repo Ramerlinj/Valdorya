@@ -1,0 +1,109 @@
+[gd_scene load_steps=13 format=3 uid="uid://b03dm5jus5bdl"]
+
+[ext_resource type="PackedScene" uid="uid://dw8xxtch6ywji" path="res://content/entities/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://whkykv673se8" path="res://content/objects/lever/prototype_lever.tscn" id="2_lever"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(3.6, 0.2, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall"]
+size = Vector3(0.2, 3, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_end_wall"]
+size = Vector3(3.6, 3, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ceiling"]
+size = Vector3(3.6, 0.2, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(3.6, 0.2, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall"]
+size = Vector3(0.2, 3, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_end_wall"]
+size = Vector3(3.6, 3, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceiling"]
+size = Vector3(3.6, 0.2, 14)
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.29, 0.31, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Material_walls"]
+albedo_color = Color(0.43, 0.45, 0.47, 1)
+roughness = 0.9
+
+[node name="PrototypeWagon" type="Node3D"]
+
+[node name="WagonCollision" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftWall" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(-1.7, 1.5, 0)
+shape = SubResource("BoxShape3D_side_wall")
+
+[node name="RightWall" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(1.7, 1.5, 0)
+shape = SubResource("BoxShape3D_side_wall")
+
+[node name="FrontWall" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(0, 1.5, -7.05)
+shape = SubResource("BoxShape3D_end_wall")
+
+[node name="RearWall" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(0, 1.5, 7.05)
+shape = SubResource("BoxShape3D_end_wall")
+
+[node name="Ceiling" type="CollisionShape3D" parent="WagonCollision"]
+position = Vector3(0, 3.1, 0)
+shape = SubResource("BoxShape3D_ceiling")
+
+[node name="WagonMeshes" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("BoxMesh_floor")
+material_override = SubResource("Material_floor")
+
+[node name="LeftWall" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(-1.7, 1.5, 0)
+mesh = SubResource("BoxMesh_side_wall")
+material_override = SubResource("Material_walls")
+
+[node name="RightWall" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(1.7, 1.5, 0)
+mesh = SubResource("BoxMesh_side_wall")
+material_override = SubResource("Material_walls")
+
+[node name="FrontWall" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(0, 1.5, -7.05)
+mesh = SubResource("BoxMesh_end_wall")
+material_override = SubResource("Material_walls")
+
+[node name="RearWall" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(0, 1.5, 7.05)
+mesh = SubResource("BoxMesh_end_wall")
+material_override = SubResource("Material_walls")
+
+[node name="Ceiling" type="MeshInstance3D" parent="WagonMeshes"]
+position = Vector3(0, 3.1, 0)
+mesh = SubResource("BoxMesh_ceiling")
+material_override = SubResource("Material_walls")
+
+[node name="InteriorLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.45, 0)
+light_color = Color(1, 0.84, 0.66, 1)
+light_energy = 1.4
+omni_range = 10.0
+shadow_enabled = false
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(0, 0, 2.2)
+
+[node name="PrototypeLever" parent="." instance=ExtResource("2_lever")]
+position = Vector3(0, 0, -1.1)

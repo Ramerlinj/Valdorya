@@ -1,0 +1,56 @@
+[gd_scene load_steps=6 format=3 uid="uid://whkykv673se8"]
+
+[ext_resource type="Script" uid="uid://bphpesoc3huml" path="res://content/objects/lever/prototype_lever.gd" id="1_lever_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lever"]
+size = Vector3(0.8, 1.65, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lever_base"]
+size = Vector3(0.58, 0.16, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lever"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.72
+
+[sub_resource type="SphereMesh" id="SphereMesh_indicator"]
+radius = 0.12
+height = 0.24
+
+[node name="PrototypeLever" type="StaticBody3D" node_paths=PackedStringArray("handle_pivot", "indicator", "status_label")]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_lever_script")
+prompt_text = "Accionar palanca"
+handle_pivot = NodePath("HandlePivot")
+indicator = NodePath("Indicator")
+status_label = NodePath("StatusLabel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.825, 0)
+shape = SubResource("BoxShape3D_lever")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("BoxMesh_lever_base")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.48, 0)
+mesh = SubResource("CylinderMesh_lever")
+
+[node name="HandlePivot" type="Node3D" parent="."]
+position = Vector3(0, 0.88, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="HandlePivot"]
+position = Vector3(0, 0.36, 0)
+mesh = SubResource("CylinderMesh_lever")
+
+[node name="Indicator" type="MeshInstance3D" parent="."]
+position = Vector3(0.26, 0.58, -0.02)
+mesh = SubResource("SphereMesh_indicator")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.05, 0)
+font_size = 28
+outline_size = 6
+text = "EN ESPERA"
