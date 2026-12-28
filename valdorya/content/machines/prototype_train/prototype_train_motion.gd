@@ -8,6 +8,7 @@ signal travel_speed_changed(speed: float)
 signal route_status_changed(status: String)
 signal station_arrived(station_name: String)
 signal freight_collision_occurred(component_name: String, remaining_integrity: float)
+signal speed_advisory_changed(advisory: String, severity: int)
 
 const MAX_TRAVEL_SPEED: float = 6.0
 const THROTTLE_STEP: float = 0.6
@@ -19,6 +20,8 @@ const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
 const OCCUPANT_ID: StringName = &"player_train"
 const FREIGHT_COLLISION_DAMAGE: float = 65.0
+const SPEED_LIMIT_DISPLAY_DISTANCE: float = 24.0
+const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
 @export var cab_collision_body: AnimatableBody3D
@@ -26,6 +29,12 @@ const FREIGHT_COLLISION_DAMAGE: float = 65.0
 @export var track_blocks_root: Node3D
 @export var control_panel_label: Label3D
 @export var damageable_component: PrototypeTrainDamageableComponent
+@export var speed_limit_sign_label: Label3D
+@export_group("Límite de velocidad de prueba")
+@export_range(0.0, 1000.0, 0.5) var speed_limit_start_route_distance: float = 36.0
+@export_range(0.0, 1000.0, 0.5) var speed_limit_end_route_distance: float = 42.0
+@export_range(0.1, 6.0, 0.1) var speed_limit_meters_per_second: float = 2.5
+@export_range(0.0, 20.0, 0.5) var speed_limit_warning_margin: float = 3.0
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
@@ -36,6 +45,9 @@ var _route_distance_travelled: float = 0.0
 var _at_station: bool = false
 var _route_status: String = ""
 var _waiting_for_freight_clear: bool = false
+var _speed_limit_zone_valid: bool = false
+var _speed_advisory_text: String = ""
+var _speed_advisory_severity: int = 0
 
 
 func _ready() -> void:
@@ -67,8 +79,11 @@ func _ready() -> void:
 		_disable_for_invalid_route("PrototypeTrainMotion route root has no Marker3D route points.")
 		return
 
+	_speed_limit_zone_valid = _validate_speed_limit_zone()
+	_update_speed_limit_sign()
 	_set_route_status(_get_route_status())
 	_update_track_block_occupancy(false)
+	_update_speed_advisory()
 
 
 func _compare_track_blocks_by_start_distance(
@@ -120,6 +135,7 @@ func _physics_process(delta: float) -> void:
 	_route_distance_travelled += movement_offset.length()
 	_advance_route_point_if_reached()
 	_update_track_block_occupancy()
+	_update_speed_advisory()
 
 
 func _update_track_block_occupancy(play_alerts: bool = true) -> void:
@@ -298,6 +314,10 @@ func _update_control_panel() -> void:
 	if not is_instance_valid(control_panel_label):
 		return
 
+	var speed_advisory_status: String = ""
+	if not _speed_advisory_text.is_empty():
+		speed_advisory_status = "\n" + _speed_advisory_text.to_upper()
+
 	var damage_status: String = ""
 	if (
 		is_instance_valid(damageable_component)
@@ -326,15 +346,133 @@ func _update_control_panel() -> void:
 		panel_route_status = panel_route_status.to_upper()
 
 	control_panel_label.text = (
-		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s"
+		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s%s"
 		% [
 			travel_speed,
 			_target_speed,
 			train_state,
 			panel_route_status,
+			speed_advisory_status,
 			damage_status
 		]
 	)
+
+
+func _validate_speed_limit_zone() -> bool:
+	if (
+		speed_limit_start_route_distance < 0.0
+		or speed_limit_end_route_distance <= speed_limit_start_route_distance
+		or speed_limit_end_route_distance > get_route_length()
+		or speed_limit_meters_per_second <= 0.0
+		or speed_limit_warning_margin < 0.0
+	):
+		push_warning(
+			"PrototypeTrainMotion speed-limit test zone is invalid; its advisory is disabled."
+		)
+		return false
+
+	return true
+
+
+func _update_speed_limit_sign() -> void:
+	if not is_instance_valid(speed_limit_sign_label):
+		return
+	speed_limit_sign_label.text = "MAX\n%d km/h" % roundi(
+		speed_limit_meters_per_second * 3.6
+	)
+
+
+func _update_speed_advisory() -> void:
+	var advisory: Dictionary[String, Variant] = _calculate_speed_advisory()
+	var next_text: String = str(advisory.get("text", ""))
+	var next_severity: int = int(advisory.get("severity", 0))
+	if next_text == _speed_advisory_text and next_severity == _speed_advisory_severity:
+		return
+
+	_speed_advisory_text = next_text
+	_speed_advisory_severity = next_severity
+	speed_advisory_changed.emit(_speed_advisory_text, _speed_advisory_severity)
+	_update_control_panel()
+
+
+func _calculate_speed_advisory() -> Dictionary[String, Variant]:
+	if not _speed_limit_zone_valid:
+		return {"text": "", "severity": 0}
+
+	var front_route_distance: float = get_front_route_distance()
+	var distance_to_zone: float = speed_limit_start_route_distance - front_route_distance
+	var limit_kilometers_per_hour: int = roundi(speed_limit_meters_per_second * 3.6)
+	var actual_speed: float = travel_speed
+	var requested_speed: float = travel_speed
+	if _speed_control_enabled:
+		requested_speed = maxf(travel_speed, _target_speed)
+
+	if front_route_distance >= speed_limit_start_route_distance:
+		if front_route_distance > speed_limit_end_route_distance:
+			return {"text": "", "severity": 0}
+		if actual_speed > speed_limit_meters_per_second:
+			var overspeed_severity: int = 2
+			var overspeed_label: String = "EXCESO"
+			if (
+				actual_speed
+				>= speed_limit_meters_per_second * SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER
+			):
+				overspeed_severity = 3
+				overspeed_label = "EXCESO ALTO"
+			return {
+				"text": "%s: %.1f / %d km/h"
+					% [
+						overspeed_label,
+						actual_speed * 3.6,
+						limit_kilometers_per_hour
+					],
+				"severity": overspeed_severity
+			}
+		if requested_speed > speed_limit_meters_per_second:
+			return {
+				"text": "Reduce objetivo: máx. %d km/h" % limit_kilometers_per_hour,
+				"severity": 1
+			}
+		return {
+			"text": "Límite: %d km/h" % limit_kilometers_per_hour,
+			"severity": 0
+		}
+
+	if distance_to_zone > SPEED_LIMIT_DISPLAY_DISTANCE:
+		return {"text": "", "severity": 0}
+
+	var preview_text: String = "Límite %d km/h · en %d m" % [
+		limit_kilometers_per_hour,
+		ceili(distance_to_zone)
+	]
+	if requested_speed <= speed_limit_meters_per_second:
+		return {"text": preview_text, "severity": 0}
+
+	var braking_distance: float = maxf(
+		(
+			pow(requested_speed, 2.0)
+			- pow(speed_limit_meters_per_second, 2.0)
+		) / (2.0 * SERVICE_BRAKE_RATE),
+		0.0
+	)
+	if distance_to_zone > braking_distance + speed_limit_warning_margin:
+		return {"text": preview_text, "severity": 0}
+
+	return {
+		"text": "Frena: máx. %d km/h en %d m"
+			% [limit_kilometers_per_hour, ceili(distance_to_zone)],
+		"severity": 1
+	}
+
+
+## Returns the current speed-limit message for HUD initialization.
+func get_speed_advisory_text() -> String:
+	return _speed_advisory_text
+
+
+## Returns the current speed advisory severity: 0 info, 1 brake, 2 overspeed, 3 high overspeed.
+func get_speed_advisory_severity() -> int:
+	return _speed_advisory_severity
 
 
 ## Returns the current route or station status for HUD initialization.

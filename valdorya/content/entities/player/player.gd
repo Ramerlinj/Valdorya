@@ -12,6 +12,9 @@ const TRAIN_SWAY_BLEND_RATE: float = 4.0
 const TRAIN_SWAY_VERTICAL_METERS: float = 0.018
 const TRAIN_SWAY_LATERAL_METERS: float = 0.01
 const TRAIN_SWAY_ROLL_RADIANS: float = 0.012
+const SPEED_WARNING_SWAY_LATERAL_METERS: float = 0.018
+const SPEED_WARNING_SWAY_VERTICAL_METERS: float = 0.012
+const SPEED_WARNING_SWAY_ROLL_RADIANS: float = 0.018
 const INTERACTION_REACH_OFFSET: Vector3 = Vector3(0.0, -0.02, -0.16)
 const INTERACTION_REACH_DURATION: float = 0.1
 const INTERACTION_RETURN_DURATION: float = 0.14
@@ -30,6 +33,7 @@ const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 @export var train_speed_label: Label
 @export var route_status_label: Label
 @export var damage_status_label: Label
+@export var speed_advisory_label: Label
 @export var pause_menu: PrototypePauseMenu
 @export var train_motion: PrototypeTrainMotion
 
@@ -52,6 +56,7 @@ func _ready() -> void:
 		or not is_instance_valid(train_speed_label)
 		or not is_instance_valid(route_status_label)
 		or not is_instance_valid(damage_status_label)
+		or not is_instance_valid(speed_advisory_label)
 		or not is_instance_valid(pause_menu)
 	):
 		push_error(
@@ -75,12 +80,17 @@ func _ready() -> void:
 	if is_instance_valid(train_motion):
 		train_motion.travel_speed_changed.connect(_on_train_speed_changed)
 		train_motion.route_status_changed.connect(_on_route_status_changed)
+		train_motion.speed_advisory_changed.connect(_on_speed_advisory_changed)
 		if is_instance_valid(train_motion.damageable_component):
 			train_motion.damageable_component.integrity_changed.connect(
 				_on_train_component_integrity_changed
 			)
 		_on_train_speed_changed(train_motion.travel_speed)
 		_on_route_status_changed(train_motion.get_route_status())
+		_on_speed_advisory_changed(
+			train_motion.get_speed_advisory_text(),
+			train_motion.get_speed_advisory_severity()
+		)
 	_update_train_damage_status()
 
 
@@ -127,6 +137,32 @@ func _on_route_status_changed(status: String) -> void:
 	route_status_label.text = status
 
 
+func _on_speed_advisory_changed(advisory: String, severity: int) -> void:
+	speed_advisory_label.text = advisory
+	speed_advisory_label.visible = not advisory.is_empty()
+	match severity:
+		1:
+			speed_advisory_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.8, 0.25, 1.0)
+			)
+		2:
+			speed_advisory_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.52, 0.18, 1.0)
+			)
+		3:
+			speed_advisory_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.24, 0.2, 1.0)
+			)
+		_:
+			speed_advisory_label.add_theme_color_override(
+				"font_color",
+				Color(0.76, 0.9, 1.0, 1.0)
+			)
+
+
 func _on_train_component_integrity_changed(
 	_current_integrity: float,
 	_maximum_integrity: float
@@ -161,26 +197,56 @@ func _is_near_driver_controls() -> bool:
 func _update_train_sway(delta: float) -> void:
 	var platform_speed: float = get_platform_velocity().length() if is_on_floor() else 0.0
 	var target_sway_factor: float = _get_speed_sway_factor(platform_speed)
+	var warning_sway_factor: float = _get_speed_warning_sway_factor()
 	if not train_sway_enabled or platform_speed >= TRAIN_SWAY_HIGH_SPEED_CUTOFF:
 		_train_sway_factor = 0.0
 	else:
 		var blend_weight: float = 1.0 - exp(-delta * TRAIN_SWAY_BLEND_RATE)
 		_train_sway_factor = lerpf(_train_sway_factor, target_sway_factor, blend_weight)
+	if not train_sway_enabled:
+		warning_sway_factor = 0.0
 
 	_train_sway_phase = fposmod(
 		_train_sway_phase + delta * TAU * TRAIN_SWAY_FREQUENCY_HZ,
 		TAU
 	)
 
-	var lateral_motion: float = sin(_train_sway_phase) * TRAIN_SWAY_LATERAL_METERS
-	var vertical_motion: float = sin(_train_sway_phase) * TRAIN_SWAY_VERTICAL_METERS
-	var roll_motion: float = cos(_train_sway_phase) * TRAIN_SWAY_ROLL_RADIANS
+	var lateral_motion: float = (
+		sin(_train_sway_phase)
+		* (
+			TRAIN_SWAY_LATERAL_METERS * _train_sway_factor
+			+ SPEED_WARNING_SWAY_LATERAL_METERS * warning_sway_factor
+		)
+	)
+	var vertical_motion: float = (
+		sin(_train_sway_phase)
+		* (
+			TRAIN_SWAY_VERTICAL_METERS * _train_sway_factor
+			+ SPEED_WARNING_SWAY_VERTICAL_METERS * warning_sway_factor
+		)
+	)
+	var roll_motion: float = (
+		cos(_train_sway_phase)
+		* (
+			TRAIN_SWAY_ROLL_RADIANS * _train_sway_factor
+			+ SPEED_WARNING_SWAY_ROLL_RADIANS * warning_sway_factor
+		)
+	)
 
 	head.position = (
-		_head_rest_position
-		+ Vector3(lateral_motion, vertical_motion, 0.0) * _train_sway_factor
+		_head_rest_position + Vector3(lateral_motion, vertical_motion, 0.0)
 	)
-	head.rotation.z = _head_rest_roll + roll_motion * _train_sway_factor
+	head.rotation.z = _head_rest_roll + roll_motion
+
+
+func _get_speed_warning_sway_factor() -> float:
+	if not is_instance_valid(train_motion):
+		return 0.0
+	return clampf(
+		float(train_motion.get_speed_advisory_severity() - 1) * 0.5,
+		0.0,
+		1.0
+	)
 
 
 func _get_speed_sway_factor(platform_speed: float) -> float:

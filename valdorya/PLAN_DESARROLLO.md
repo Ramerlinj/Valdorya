@@ -193,8 +193,9 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
 - [x] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
   reparable.
-- [ ] Crear letreros de velocidad máxima antes de las curvas.
-- [ ] Añadir avisos graduales de exceso de velocidad en el tablero y en el movimiento del tren.
+- [ ] Integrar letreros de velocidad máxima antes de curvas jugables (hay un letrero provisional
+  en la recta de prueba).
+- [x] Añadir avisos graduales de exceso de velocidad en el tablero y en el movimiento del tren.
 - [ ] Implementar descarrilamiento solo al superar claramente el margen peligroso.
 - [ ] Al descarrilar, reiniciar desde la última estación.
 - [ ] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
@@ -230,8 +231,13 @@ operación `repair()`, pero la interacción para repararlo se implementará en e
 Frenar al ver rojo evita el choque. No se usan cuerpos
 físicos de colisión entre los trenes: el cálculo es provisional y se limita a este tramo recto.
 El carguero aún circula en el mismo sentido y no hay vía de cruce ni apartadero, así que el criterio
-de encontrarse/pasarse con él sigue pendiente. Tampoco hay una salida posterior de Pinoazul;
-siguen pendientes los letreros y riesgos de curva y el descarrilamiento con recuperación.
+de encontrarse/pasarse con él sigue pendiente. También hay un único letrero de 9 km/h y un tramo
+recto de aviso configurable (distancias de ruta 36–42 m): el HUD y la consola muestran la proximidad,
+avisan cuándo iniciar el frenado según la velocidad y distinguen exceso moderado/alto; un balanceo
+leve acompaña los dos niveles de exceso y respeta la opción de movimiento reducido. El aviso es
+informativo y no cambia la velocidad objetivo ni descarrila el tren. El límite, el margen de aviso y
+los umbrales son provisionales; falta integrar los letreros y límites en curvas reales. No hay una
+salida posterior de Pinoazul y siguen pendientes el descarrilamiento y la recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
