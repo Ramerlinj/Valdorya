@@ -188,7 +188,7 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Añadir indicador de velocidad en el HUD y controles contextuales de aceleración/freno de
   servicio desde la cabina.
 - [x] Añadir un tablero funcional mínimo de instrumentación en la consola.
-- [ ] Dividir la vía en tramos para saber si están libres u ocupados.
+- [x] Dividir la vía en tramos para saber si están libres u ocupados.
 - [ ] Añadir semáforos verde/amarillo/rojo, acompañados por iconos y avisos sonoros.
 - [ ] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
 - [ ] Hacer que ignorar un rojo pueda causar una colisión, detener el tren y dañar un componente
@@ -213,9 +213,14 @@ ruta o estación; el HUD conserva la lectura alternativa. Se verificó la actual
 acelerar, frenar y detenerse. Los controles siguen siendo de teclado, no palancas físicas. El tren
 sigue puntos de ruta en un tramo recto de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo
 para frenar antes de la estación, confirma la parada en el HUD y en la consola, y finaliza el
-recorrido allí. El tramo y sus distancias son provisionales: no incluye curvas ni una salida posterior
-de Pinoazul. Siguen pendientes la ocupación de tramos, señales, el tren de carga, curvas y
-descarrilamiento con recuperación.
+recorrido allí. La vía de prueba ahora se divide en seis bloques de 10 m; su estado ocupado/libre
+considera la longitud aproximada del tren y actualiza indicadores de ocupación rojo/verde en cada
+entrada. Se comprobó visualmente el aspecto de las luces y mediante prueba el estado inicial, la
+transición al avanzar y la liberación de bloques al salir. Es una visualización de ocupación, no un
+sistema de autorización que impida entrar a un bloque ocupado. El tramo y sus distancias son
+provisionales: no incluye curvas ni una salida posterior de Pinoazul. Siguen pendientes las señales
+completas con amarillo, iconos y avisos sonoros, el tren de carga, curvas y descarrilamiento con
+recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.

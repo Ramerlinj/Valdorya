@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dw8xxtch6ywji" path="res://content/entities/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://whkykv673se8" path="res://content/objects/lever/prototype_lever.tscn" id="2_lever"]
 [ext_resource type="Script" uid="uid://efifilsknvfa" path="res://content/machines/prototype_train/prototype_train_motion.gd" id="3_train_motion"]
+[ext_resource type="PackedScene" uid="uid://drnkmavf10p24" path="res://content/machines/prototype_track_block/prototype_track_block.tscn" id="4_track_block"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -175,12 +176,13 @@ light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "control_panel_label")]
+[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label")]
 sync_to_physics = true
 script = ExtResource("3_train_motion")
 travel_speed = 1.2
 cab_collision_body = NodePath("../CabCollisionBody")
 route_root = NodePath("../TrainRoute")
+track_blocks_root = NodePath("../TrackBlocks")
 control_panel_label = NodePath("WagonMeshes/ControlPanelDisplay")
 
 [node name="CabCollisionBody" type="AnimatableBody3D" parent="."]
@@ -646,3 +648,33 @@ position = Vector3(0, 0, 0)
 
 [node name="Station_Pinoazul" type="Marker3D" parent="TrainRoute" groups=["train_station"]]
 position = Vector3(0, 0, -60)
+
+[node name="TrackBlocks" type="Node3D" parent="."]
+
+[node name="Block01_PuertoBruma" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, 0)
+
+[node name="Block02" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, -10)
+start_route_distance = 10.0
+end_route_distance = 20.0
+
+[node name="Block03" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, -20)
+start_route_distance = 20.0
+end_route_distance = 30.0
+
+[node name="Block04" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, -30)
+start_route_distance = 30.0
+end_route_distance = 40.0
+
+[node name="Block05" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, -40)
+start_route_distance = 40.0
+end_route_distance = 50.0
+
+[node name="Block06_Pinoazul" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, 0, -50)
+start_route_distance = 50.0
+end_route_distance = 60.0

@@ -14,22 +14,32 @@ const ACCELERATION_RATE: float = 0.8
 const SERVICE_BRAKE_RATE: float = 2.4
 const STATION_APPROACH_MARGIN: float = 0.1
 const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
+const TRAIN_FRONT_EXTENT: float = 24.0
+const TRAIN_REAR_EXTENT: float = 8.0
 
 @export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
 @export var cab_collision_body: AnimatableBody3D
 @export var route_root: Node3D
+@export var track_blocks_root: Node3D
 @export var control_panel_label: Label3D
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
 var _route_points: Array[Marker3D] = []
+var _track_blocks: Array[PrototypeTrackBlock] = []
 var _route_point_index: int = 0
+var _route_distance_travelled: float = 0.0
 var _at_station: bool = false
 var _route_status: String = ""
 
 
 func _ready() -> void:
 	_target_speed = travel_speed
+	if is_instance_valid(track_blocks_root):
+		for child: Node in track_blocks_root.get_children():
+			if child is PrototypeTrackBlock:
+				_track_blocks.append(child as PrototypeTrackBlock)
+
 	if not is_instance_valid(route_root):
 		_disable_for_invalid_route(
 			"PrototypeTrainMotion requires a route root with Marker3D route points."
@@ -45,6 +55,7 @@ func _ready() -> void:
 		return
 
 	_set_route_status(_get_route_status())
+	_update_track_block_occupancy()
 
 
 func _disable_for_invalid_route(error_message: String) -> void:
@@ -53,6 +64,7 @@ func _disable_for_invalid_route(error_message: String) -> void:
 	_target_speed = 0.0
 	_speed_control_enabled = true
 	_set_route_status("Ruta no disponible")
+	_update_track_block_occupancy()
 	_update_control_panel()
 	set_physics_process(false)
 
@@ -85,7 +97,16 @@ func _physics_process(delta: float) -> void:
 
 	if is_instance_valid(cab_collision_body):
 		cab_collision_body.global_position += movement_offset
+	_route_distance_travelled += movement_offset.length()
 	_advance_route_point_if_reached()
+	_update_track_block_occupancy()
+
+
+func _update_track_block_occupancy() -> void:
+	var train_front_distance: float = _route_distance_travelled + TRAIN_FRONT_EXTENT
+	var train_rear_distance: float = _route_distance_travelled - TRAIN_REAR_EXTENT
+	for track_block: PrototypeTrackBlock in _track_blocks:
+		track_block.update_occupancy(train_front_distance, train_rear_distance)
 
 
 func _update_route_stop_speed_limit() -> void:
