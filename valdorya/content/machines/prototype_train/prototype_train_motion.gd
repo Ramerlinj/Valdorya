@@ -48,6 +48,9 @@ var _waiting_for_freight_clear: bool = false
 var _speed_limit_zone_valid: bool = false
 var _speed_advisory_text: String = ""
 var _speed_advisory_severity: int = 0
+var _last_station_name: String = ""
+var _last_station_route_distance: float = -1.0
+var _last_station_next_route_point_index: int = -1
 
 
 func _ready() -> void:
@@ -79,6 +82,10 @@ func _ready() -> void:
 		_disable_for_invalid_route("PrototypeTrainMotion route root has no Marker3D route points.")
 		return
 
+	var initial_checkpoint_name: String = (
+		str(_route_points[0].name).trim_prefix("RoutePoint_").replace("_", " ")
+	)
+	_record_station_checkpoint(initial_checkpoint_name, 0.0, mini(1, _route_points.size()))
 	_speed_limit_zone_valid = _validate_speed_limit_zone()
 	_update_speed_limit_sign()
 	_set_route_status(_get_route_status())
@@ -269,6 +276,11 @@ func _advance_route_point_if_reached() -> void:
 		_at_station = true
 		var station_name: String = _get_station_name(route_point)
 		_set_route_status("En estación: %s" % station_name)
+		_record_station_checkpoint(
+			station_name,
+			_route_distance_travelled,
+			_route_point_index
+		)
 		station_arrived.emit(station_name)
 	elif is_route_complete():
 		_at_station = false
@@ -286,6 +298,16 @@ func _is_route_stop(route_point: Marker3D, point_index: int) -> bool:
 
 func _get_station_name(route_point: Marker3D) -> String:
 	return str(route_point.name).replace("Station_", "")
+
+
+func _record_station_checkpoint(
+	station_name: String,
+	route_distance: float,
+	next_route_point_index: int
+) -> void:
+	_last_station_name = station_name
+	_last_station_route_distance = route_distance
+	_last_station_next_route_point_index = next_route_point_index
 
 
 func _get_route_status() -> String:
@@ -478,6 +500,23 @@ func get_speed_advisory_severity() -> int:
 ## Returns the current route or station status for HUD initialization.
 func get_route_status() -> String:
 	return _route_status
+
+
+## Returns whether the train has reached a station that can be used as a checkpoint.
+func has_last_station_checkpoint() -> bool:
+	return not _last_station_name.is_empty()
+
+
+## Returns a copy of the in-memory last station checkpoint, or empty before route setup.
+func get_last_station_checkpoint() -> Dictionary[String, Variant]:
+	if not has_last_station_checkpoint():
+		return {}
+
+	return {
+		"station_name": _last_station_name,
+		"route_distance": _last_station_route_distance,
+		"next_route_point_index": _last_station_next_route_point_index,
+	}
 
 
 ## Reports whether the train has a usable route.

@@ -220,6 +220,9 @@ de 200 m, hasta el fin de tramo de prueba a 800 m. Hay ocho bloques de señaliza
 hasta ese extremo y un bloque oculto y silencioso de despeje (800–824 m) para seguir registrando la
 huella frontal aproximada del tren, sin presentar una vía transitable más allá del fin de prueba. La
 longitud del corredor y la separación entre señales siguen siendo valores de blockout, no escala final.
+Como preparación para una recuperación futura, el controlador conserva en memoria Puerto Bruma como
+checkpoint inicial y actualiza nombre, distancia e índice de ruta al alcanzar otra estación; aún no
+implementa reinicio ni descarrilamiento.
 La ocupación determina el aspecto de cada señal: rojo si su bloque está ocupado, amarillo si el
 siguiente bloque está ocupado y verde si ambos están libres. Los aspectos visibles usan formas
 geométricas distinguibles; los cambios a rojo/amarillo reproducen un aviso espacial breve, con alcance

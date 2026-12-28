@@ -689,7 +689,7 @@ vertical_alignment = 1
 
 [node name="TrainRoute" type="Node3D" parent="."]
 
-[node name="RoutePoint_PuertoBruma" type="Marker3D" parent="TrainRoute"]
+[node name="RoutePoint_Puerto_Bruma" type="Marker3D" parent="TrainRoute"]
 position = Vector3(0, 0, 0)
 
 [node name="Station_Pinoazul" type="Marker3D" parent="TrainRoute" groups=["train_station"]]
