@@ -91,7 +91,14 @@ func _update_interaction_target() -> void:
 		_current_interactable = collider as Interactable
 		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
 	elif _is_near_driver_controls():
-		interaction_prompt.text = "[R] Aumentar marcha · [F] Freno de servicio"
+		if not train_motion.has_route():
+			interaction_prompt.text = "Ruta no disponible"
+		elif train_motion.is_route_complete():
+			interaction_prompt.text = (
+				"Recorrido terminado · " + train_motion.get_route_status()
+			)
+		else:
+			interaction_prompt.text = "[R] Aumentar marcha · [F] Freno de servicio"
 	else:
 		interaction_prompt.text = ""
 
@@ -225,6 +232,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		event.is_action_pressed(&"train_throttle_up")
 		and not event.is_echo()
 		and _is_near_driver_controls()
+		and train_motion.has_route()
+		and not train_motion.is_route_complete()
 	):
 		train_motion.increase_target_speed()
 		get_viewport().set_input_as_handled()
@@ -232,6 +241,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		event.is_action_pressed(&"train_service_brake")
 		and not event.is_echo()
 		and _is_near_driver_controls()
+		and train_motion.has_route()
+		and not train_motion.is_route_complete()
 	):
 		train_motion.apply_service_brake()
 		get_viewport().set_input_as_handled()

@@ -184,10 +184,10 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Definir un recorrido recto de prueba entre Puerto Bruma y Pinoazul con puntos de ruta.
 - [x] Implementar avance híbrido de prueba: el tren sigue los puntos y la tripulación controla
   velocidad y freno.
-- [x] Añadir frenado automático de aproximación y parada segura en Pinoazul.
+- [x] Añadir frenado automático de aproximación y parada a velocidad cero en Pinoazul.
 - [x] Añadir indicador de velocidad en el HUD y controles contextuales de aceleración/freno de
   servicio desde la cabina.
-- [ ] Añadir un tablero funcional mínimo en la consola.
+- [x] Añadir un tablero funcional mínimo de instrumentación en la consola.
 - [ ] Dividir la vía en tramos para saber si están libres u ocupados.
 - [ ] Añadir semáforos verde/amarillo/rojo, acompañados por iconos y avisos sonoros.
 - [ ] Crear un tren de carga controlado por el juego para enseñar el derecho de paso.
@@ -207,11 +207,15 @@ movimiento confirma que el jugador cruza en ambos sentidos mientras el tren avan
 el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. R aumenta la velocidad
 objetivo en pasos de 0,6 m/s (hasta 6 m/s) y F solicita un freno de servicio gradual; ambos controles
 solo responden cerca de la consola y el HUD muestra la velocidad actual. Se comprobó el control
-contextual, la aceleración/frenada, el límite de velocidad y la actualización del HUD. La consola aún
-es decorativa y los controles son de teclado. El tren ahora sigue puntos de ruta en un tramo recto
-de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo para frenar antes de la estación,
-confirma la parada en el HUD y finaliza el recorrido allí. El tramo y sus distancias son provisionales:
-no incluye curvas ni una salida posterior de Pinoazul. Sigue pendiente un tablero funcional integrado.
+contextual, la aceleración/frenada, el límite de velocidad y la actualización del HUD. La consola
+ahora incorpora una pantalla diegética que muestra velocidad actual y objetivo, estado de marcha y
+ruta o estación; el HUD conserva la lectura alternativa. Se verificó la actualización del tablero al
+acelerar, frenar y detenerse. Los controles siguen siendo de teclado, no palancas físicas. El tren
+sigue puntos de ruta en un tramo recto de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo
+para frenar antes de la estación, confirma la parada en el HUD y en la consola, y finaliza el
+recorrido allí. El tramo y sus distancias son provisionales: no incluye curvas ni una salida posterior
+de Pinoazul. Siguen pendientes la ocupación de tramos, señales, el tren de carga, curvas y
+descarrilamiento con recuperación.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
 tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
