@@ -2,10 +2,17 @@ extends PrototypeTrainDepartureInterlock
 
 class_name PrototypeTrainDoors
 
-## Door control panel, sliding passenger doors, station departure interlock, and open-door wind effects.
+## Left/right sliding passenger doors, door controls, station departure interlock, and wind effects.
 
 signal door_state_changed(is_open: bool)
+signal side_door_state_changed(side: int, is_open: bool)
 signal departure_confirmation_changed(is_confirmed: bool)
+
+const SIDE_LEFT: int = 0
+const SIDE_RIGHT: int = 1
+const SIDE_COUNT: int = 2
+const SIDE_LEFT_NAME: String = "izquierda"
+const SIDE_RIGHT_NAME: String = "derecha"
 
 const WIND_STREAM: AudioStream = preload(
 	"res://content/machines/train_doors/sounds/wind_draft.wav"
@@ -34,25 +41,34 @@ const DOOR_PASSABLE_PROGRESS: float = 0.5
 @export var train_motion: PrototypeTrainMotion
 @export var lever: PrototypeLever
 @export var door_control: PrototypeDoorControl
+@export var right_door_control: PrototypeDoorControl
 @export var left_leaf: Node3D
 @export var right_leaf: Node3D
 @export var door_blocker: CollisionShape3D
 @export var status_label: Label3D
+@export var right_left_leaf: Node3D
+@export var right_right_leaf: Node3D
+@export var right_door_blocker: CollisionShape3D
+@export var right_status_label: Label3D
 @export var wind_audio_player: AudioStreamPlayer3D
 @export var door_audio_player: AudioStreamPlayer3D
 @export var curtains_root: Node3D
 @export var papers_root: Node3D
 @export_range(0.1, 3.0, 0.05) var door_travel_duration: float = 0.45
 
-var _doors_open: bool = false
-var _open_progress: float = 0.0
+var _side_doors_open: Array[bool] = [false, false]
+var _side_open_progress: Array[float] = [0.0, 0.0]
+var _side_leaf_a: Array[Node3D] = []
+var _side_leaf_b: Array[Node3D] = []
+var _side_leaf_a_rest: Array[Vector3] = []
+var _side_leaf_b_rest: Array[Vector3] = []
+var _side_blockers: Array[CollisionShape3D] = []
+var _side_status_labels: Array[Label3D] = []
 var _station_service_active: bool = false
 var _departure_confirmed: bool = false
 var _station_doors_opened: bool = false
 var _wind_time: float = 0.0
 var _wind_intensity: float = 0.0
-var _left_leaf_rest_position: Vector3 = Vector3.ZERO
-var _right_leaf_rest_position: Vector3 = Vector3.ZERO
 var _curtain_nodes: Array[Node3D] = []
 var _curtain_rest_transforms: Array[Transform3D] = []
 var _paper_nodes: Array[Node3D] = []
@@ -63,21 +79,31 @@ func _ready() -> void:
 	if (
 		not is_instance_valid(train_motion)
 		or not is_instance_valid(door_control)
+		or not is_instance_valid(right_door_control)
 		or not is_instance_valid(left_leaf)
 		or not is_instance_valid(right_leaf)
 		or not is_instance_valid(door_blocker)
 		or not is_instance_valid(status_label)
+		or not is_instance_valid(right_left_leaf)
+		or not is_instance_valid(right_right_leaf)
+		or not is_instance_valid(right_door_blocker)
+		or not is_instance_valid(right_status_label)
 		or not is_instance_valid(wind_audio_player)
 		or not is_instance_valid(door_audio_player)
 		or not is_instance_valid(curtains_root)
 		or not is_instance_valid(papers_root)
 	):
-		push_error("PrototypeTrainDoors requires all door, control, UI, audio, and prop references.")
+		push_error("PrototypeTrainDoors requires both door sides, controls, UI, audio, and props.")
 		set_physics_process(false)
 		return
 
-	_left_leaf_rest_position = left_leaf.position
-	_right_leaf_rest_position = right_leaf.position
+	_side_leaf_a = [left_leaf, right_left_leaf]
+	_side_leaf_b = [right_leaf, right_right_leaf]
+	_side_leaf_a_rest = [left_leaf.position, right_left_leaf.position]
+	_side_leaf_b_rest = [right_leaf.position, right_right_leaf.position]
+	_side_blockers = [door_blocker, right_door_blocker]
+	_side_status_labels = [status_label, right_status_label]
+
 	for child: Node in curtains_root.get_children():
 		if child is Node3D:
 			var curtain: Node3D = child as Node3D
@@ -114,93 +140,106 @@ func _prepare_audio_streams() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var previous_progress: float = _open_progress
-	var target_progress: float = 1.0 if _doors_open else 0.0
-	if door_travel_duration > 0.0:
-		_open_progress = move_toward(
-			_open_progress,
-			target_progress,
-			delta / door_travel_duration
-		)
-	else:
-		_open_progress = target_progress
-	_apply_door_pose()
-	if previous_progress > 0.001 and _open_progress <= 0.001:
+	var status_needs_update: bool = false
+	for side: int in range(SIDE_COUNT):
+		var previous_progress: float = _side_open_progress[side]
+		var target_progress: float = 1.0 if _side_doors_open[side] else 0.0
+		if door_travel_duration > 0.0:
+			_side_open_progress[side] = move_toward(
+				_side_open_progress[side],
+				target_progress,
+				delta / door_travel_duration
+			)
+		else:
+			_side_open_progress[side] = target_progress
+		_apply_door_pose(side)
+		if previous_progress > 0.001 and _side_open_progress[side] <= 0.001:
+			status_needs_update = true
+	if status_needs_update:
 		_update_status_ui()
 	_update_wind_effects(delta)
 
 
-func _apply_door_pose() -> void:
-	var eased_progress: float = smoothstep(0.0, 1.0, _open_progress)
+func _apply_door_pose(side: int) -> void:
+	var eased_progress: float = smoothstep(0.0, 1.0, _side_open_progress[side])
 	var slide_offset: float = SLIDE_DISTANCE * eased_progress
-	left_leaf.position = _left_leaf_rest_position - Vector3(0.0, 0.0, slide_offset)
-	right_leaf.position = _right_leaf_rest_position + Vector3(0.0, 0.0, slide_offset)
-	door_blocker.disabled = _open_progress >= DOOR_PASSABLE_PROGRESS
+	_side_leaf_a[side].position = _side_leaf_a_rest[side] - Vector3(0.0, 0.0, slide_offset)
+	_side_leaf_b[side].position = _side_leaf_b_rest[side] + Vector3(0.0, 0.0, slide_offset)
+	_side_blockers[side].disabled = _side_open_progress[side] >= DOOR_PASSABLE_PROGRESS
 
 
 func _close_doors_immediately() -> void:
-	_doors_open = false
-	_open_progress = 0.0
-	_apply_door_pose()
+	for side: int in range(SIDE_COUNT):
+		_side_doors_open[side] = false
+		_side_open_progress[side] = 0.0
+		_apply_door_pose(side)
 	_reset_wind_effects()
 	_reset_air_motion_audio()
 	if is_instance_valid(door_audio_player):
 		door_audio_player.stop()
 
 
-func _set_doors_open(is_open: bool, play_sound: bool = true) -> void:
-	if _doors_open == is_open:
+func _set_doors_open(side: int, is_open: bool, play_sound: bool = true) -> void:
+	if _side_doors_open[side] == is_open:
 		_update_status_ui()
 		return
 
-	_doors_open = is_open
+	_side_doors_open[side] = is_open
 	if play_sound and is_instance_valid(door_audio_player):
 		door_audio_player.stop()
 		door_audio_player.play()
-	door_state_changed.emit(_doors_open)
+	side_door_state_changed.emit(side, is_open)
+	if side == SIDE_LEFT:
+		door_state_changed.emit(is_open)
 	_update_status_ui()
 
 
 func _on_lever_state_changed(_is_active: bool) -> void:
-	operate_central_lever()
+	activate_door_control(SIDE_LEFT)
 
 
-## Advances the door control: open/close doors and confirm station departure when required.
-func activate_door_control() -> void:
-	if _doors_open:
-		_set_doors_open(false)
+## Advances one side's door control: open/close and confirm station departure when required.
+func activate_door_control(side: int = SIDE_LEFT) -> void:
+	if side < 0 or side >= SIDE_COUNT:
+		return
+	if _side_doors_open[side]:
+		_set_doors_open(side, false)
 		return
 
-	if _station_service_active and not _departure_confirmed:
+	if side == SIDE_LEFT and _station_service_active and not _departure_confirmed:
 		if _station_doors_opened:
-			if _open_progress > 0.001:
+			if _side_open_progress[side] > 0.001:
 				return
 			_set_departure_confirmed(true)
 			_update_status_ui()
 			return
 		_station_doors_opened = true
-		_set_doors_open(true)
+		_set_doors_open(side, true)
 		return
 
-	if _station_service_active and _departure_confirmed:
+	if side == SIDE_LEFT and _station_service_active and _departure_confirmed:
 		_set_departure_confirmed(false)
 		_station_doors_opened = true
-	_set_doors_open(true)
+	_set_doors_open(side, true)
 
 
 ## Compatibility wrapper for earlier lever-driven callers and tests.
 func operate_central_lever() -> void:
-	activate_door_control()
+	activate_door_control(SIDE_LEFT)
 
 
-## Reports whether the doors are currently commanded open.
-func are_doors_open() -> bool:
-	return _doors_open
+## Reports whether the selected side's doors are currently commanded open.
+func are_doors_open(side: int = SIDE_LEFT) -> bool:
+	if side < 0 or side >= SIDE_COUNT:
+		return false
+	return _side_doors_open[side]
 
 
-## Returns the current door opening progress from 0.0 (closed) to 1.0 (fully open).
-func get_open_progress() -> float:
-	return _open_progress
+## Returns one side's door opening progress from 0.0 (closed) to 1.0 (fully open).
+func get_open_progress(side: int = SIDE_LEFT) -> float:
+	if side < 0 or side >= SIDE_COUNT:
+		return 0.0
+	return _side_open_progress[side]
 
 
 ## Reports whether the train is waiting for a station door service and departure confirmation.
@@ -220,61 +259,105 @@ func is_departure_blocked() -> bool:
 
 ## Resets door and station-service state after a checkpoint return.
 func restore_for_checkpoint(at_station: bool) -> void:
-	var doors_were_open: bool = _doors_open
+	var left_was_open: bool = _side_doors_open[SIDE_LEFT]
+	var right_was_open: bool = _side_doors_open[SIDE_RIGHT]
 	_close_doors_immediately()
 	_station_service_active = at_station
 	_set_departure_confirmed(false)
 	_station_doors_opened = false
-	if doors_were_open:
+	if left_was_open:
 		door_state_changed.emit(false)
+		side_door_state_changed.emit(SIDE_LEFT, false)
+	if right_was_open:
+		side_door_state_changed.emit(SIDE_RIGHT, false)
 	_update_status_ui()
 
 
 ## Returns a short status line for the cab control panel.
 func get_control_panel_status_text() -> String:
+	var door_line: String = "IZQ %s · DER %s" % [
+		get_side_status_short(SIDE_LEFT),
+		get_side_status_short(SIDE_RIGHT)
+	]
 	if _station_service_active and not _departure_confirmed:
-		return "SALIDA BLOQUEADA · %s" % get_door_prompt().to_upper()
+		return "SALIDA BLOQUEADA · %s\n%s" % [
+			get_door_prompt(SIDE_LEFT).to_upper(),
+			door_line
+		]
+	return door_line
 
-	var status: String = get_status_text()
-	if status.begins_with("PUERTAS "):
-		status = status.trim_prefix("PUERTAS ")
-	return "PUERTAS: %s" % status
 
-
-## Returns the current door status text for UI and tests.
-func get_status_text() -> String:
-	if _doors_open:
+## Returns the current status text for one side's door UI and tests.
+func get_status_text(side: int = SIDE_LEFT) -> String:
+	if side < 0 or side >= SIDE_COUNT:
+		return STATUS_CLOSED
+	if _side_doors_open[side]:
 		return STATUS_OPEN
-	if _station_service_active:
+	if side == SIDE_LEFT and _station_service_active:
 		if _departure_confirmed:
 			return STATUS_CONFIRMED
 		if _station_doors_opened:
-			if _open_progress > 0.001:
+			if _side_open_progress[side] > 0.001:
 				return STATUS_CLOSING
 			return STATUS_AWAITING_CONFIRMATION
 	return STATUS_CLOSED
 
 
-## Returns the door-control interaction prompt for the current door state.
-func get_door_prompt() -> String:
-	if _doors_open:
+## Returns a compact status word for the cab door switches.
+func get_side_status_short(side: int = SIDE_LEFT) -> String:
+	if side < 0 or side >= SIDE_COUNT:
+		return "CERRADA"
+	if _side_doors_open[side]:
+		return "ABIERTA"
+	if side == SIDE_LEFT and _station_service_active:
+		if _departure_confirmed:
+			return "CONFIRM."
+		if _station_doors_opened:
+			if _side_open_progress[side] > 0.001:
+				return "CERRANDO"
+			return "CERRADA*"
+	return "CERRADA"
+
+
+## Returns the wall-panel interaction prompt for one side.
+func get_door_prompt(side: int = SIDE_LEFT) -> String:
+	if side < 0 or side >= SIDE_COUNT:
+		return PROMPT_OPEN
+	if _side_doors_open[side]:
 		return PROMPT_CLOSE
-	if _station_service_active and not _departure_confirmed and _station_doors_opened:
-		if _open_progress > 0.001:
+	if side == SIDE_LEFT and _station_service_active and not _departure_confirmed and _station_doors_opened:
+		if _side_open_progress[side] > 0.001:
 			return PROMPT_CLOSING
 		return PROMPT_CONFIRM
 	return PROMPT_OPEN
 
 
+## Returns the cab switch prompt naming the selected side.
+func get_side_door_prompt(side: int = SIDE_LEFT) -> String:
+	var base_prompt: String = get_door_prompt(side)
+	var side_name: String = SIDE_LEFT_NAME if side == SIDE_LEFT else SIDE_RIGHT_NAME
+	match base_prompt:
+		PROMPT_OPEN:
+			return "Abrir puertas " + side_name
+		PROMPT_CLOSE:
+			return "Cerrar puertas " + side_name
+		PROMPT_CLOSING:
+			return "Puertas %s cerrando" % side_name
+		_:
+			return base_prompt
+
+
 ## Compatibility alias for earlier lever-prompt callers.
 func get_lever_prompt() -> String:
-	return get_door_prompt()
+	return get_door_prompt(SIDE_LEFT)
 
 
 func _on_station_arrived(_station_name: String) -> void:
 	_station_service_active = true
 	_set_departure_confirmed(false)
-	_station_doors_opened = _doors_open or _open_progress > 0.001
+	_station_doors_opened = (
+		_side_doors_open[SIDE_LEFT] or _side_open_progress[SIDE_LEFT] > 0.001
+	)
 	_update_status_ui()
 
 
@@ -287,13 +370,17 @@ func _on_route_status_changed(status: String) -> void:
 
 
 func _on_derailment_occurred() -> void:
-	var doors_were_open: bool = _doors_open
+	var left_was_open: bool = _side_doors_open[SIDE_LEFT]
+	var right_was_open: bool = _side_doors_open[SIDE_RIGHT]
 	_close_doors_immediately()
 	_station_service_active = false
 	_set_departure_confirmed(false)
 	_station_doors_opened = false
-	if doors_were_open:
+	if left_was_open:
 		door_state_changed.emit(false)
+		side_door_state_changed.emit(SIDE_LEFT, false)
+	if right_was_open:
+		side_door_state_changed.emit(SIDE_RIGHT, false)
 	_update_status_ui()
 
 
@@ -305,12 +392,17 @@ func _set_departure_confirmed(is_confirmed: bool) -> void:
 
 
 func _update_status_ui() -> void:
+	for side: int in range(SIDE_COUNT):
+		if is_instance_valid(_side_status_labels[side]):
+			_side_status_labels[side].text = get_status_text(side)
 	if is_instance_valid(status_label):
-		status_label.text = get_status_text()
+		status_label.text = get_status_text(SIDE_LEFT)
 	if is_instance_valid(lever):
-		lever.prompt_text = get_door_prompt()
+		lever.prompt_text = get_door_prompt(SIDE_LEFT)
 	if is_instance_valid(door_control):
 		door_control.refresh()
+	if is_instance_valid(right_door_control):
+		right_door_control.refresh()
 	interlock_status_changed.emit()
 
 
@@ -319,8 +411,13 @@ func _update_wind_effects(delta: float) -> void:
 		is_instance_valid(train_motion)
 		and absf(train_motion.travel_speed) > WIND_MIN_SPEED
 	)
+	var any_door_open: bool = _side_doors_open[SIDE_LEFT] or _side_doors_open[SIDE_RIGHT]
+	var max_progress: float = maxf(
+		_side_open_progress[SIDE_LEFT],
+		_side_open_progress[SIDE_RIGHT]
+	)
 	var target_intensity: float = 0.0
-	if _doors_open and moving and _open_progress > WIND_ANIMATION_MIN_INTENSITY:
+	if any_door_open and moving and max_progress > WIND_ANIMATION_MIN_INTENSITY:
 		target_intensity = clampf(
 			absf(train_motion.travel_speed) / WIND_MAX_SPEED,
 			0.15,
@@ -332,7 +429,7 @@ func _update_wind_effects(delta: float) -> void:
 		delta * WIND_INTENSITY_RATE
 	)
 
-	var wind_active: bool = _doors_open and moving
+	var wind_active: bool = any_door_open and moving
 	if is_instance_valid(wind_audio_player):
 		if wind_active:
 			if not wind_audio_player.playing:

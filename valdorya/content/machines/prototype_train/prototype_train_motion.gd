@@ -5,6 +5,7 @@ class_name PrototypeTrainMotion
 ## Moves the greybox train body as a physics-synchronized moving platform.
 
 signal travel_speed_changed(speed: float)
+signal target_speed_changed(speed: float)
 signal route_status_changed(status: String)
 signal station_arrived(station_name: String)
 signal checkpoint_restored(station_name: String)
@@ -198,8 +199,8 @@ func _trigger_derailment() -> void:
 	_derailed = true
 	_derailment_danger_duration = 0.0
 	travel_speed = 0.0
-	_target_speed = 0.0
 	_speed_control_enabled = true
+	_set_target_speed(0.0)
 	damageable_component.apply_damage(DERAILMENT_DAMAGE)
 	_set_route_status("Descarrilamiento")
 	_update_track_block_occupancy(false)
@@ -245,8 +246,8 @@ func handle_freight_collision(freight_rear_route_distance: float) -> void:
 	_route_distance_travelled = contact_route_distance
 
 	travel_speed = 0.0
-	_target_speed = 0.0
 	_speed_control_enabled = true
+	_set_target_speed(0.0)
 	_waiting_for_freight_clear = true
 	damageable_component.apply_damage(FREIGHT_COLLISION_DAMAGE)
 	_set_route_status(
@@ -332,11 +333,11 @@ func _update_route_stop_speed_limit() -> void:
 		return
 
 	if not _speed_control_enabled:
-		_target_speed = travel_speed
+		_set_target_speed(travel_speed)
 	_speed_control_enabled = true
 	var capped_target_speed: float = minf(_target_speed, safe_speed)
 	if not is_equal_approx(capped_target_speed, _target_speed):
-		_target_speed = capped_target_speed
+		_set_target_speed(capped_target_speed)
 		_update_control_panel()
 
 
@@ -662,8 +663,8 @@ func restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool
 		and _route_points[_route_point_index - 1].is_in_group(&"train_station")
 	)
 	travel_speed = 0.0
-	_target_speed = 0.0
 	_speed_control_enabled = true
+	_set_target_speed(0.0)
 	_waiting_for_freight_clear = false
 	_derailment_danger_duration = 0.0
 	_derailed = false
@@ -739,9 +740,9 @@ func increase_target_speed() -> void:
 	):
 		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
-		_target_speed = travel_speed
+		_set_target_speed(travel_speed)
 	_speed_control_enabled = true
-	_target_speed = minf(_target_speed + THROTTLE_STEP, MAX_TRAVEL_SPEED)
+	_set_target_speed(minf(_target_speed + THROTTLE_STEP, MAX_TRAVEL_SPEED))
 	if _at_station:
 		_at_station = false
 		_set_route_status(_get_route_status())
@@ -766,5 +767,28 @@ func apply_service_brake() -> void:
 	if _derailed:
 		return
 	_speed_control_enabled = true
-	_target_speed = 0.0
+	_set_target_speed(0.0)
 	_update_control_panel()
+
+
+## Returns the currently requested target speed.
+func get_target_speed() -> float:
+	return _target_speed
+
+
+## Reports whether the train is slowing toward a lower target speed.
+func is_braking() -> bool:
+	return _speed_control_enabled and _target_speed < travel_speed
+
+
+## Reports whether the service brake has the target speed at zero.
+func is_service_brake_set() -> bool:
+	return _speed_control_enabled and _target_speed <= 0.001
+
+
+func _set_target_speed(new_speed: float) -> void:
+	var clamped_speed: float = clampf(new_speed, 0.0, MAX_TRAVEL_SPEED)
+	if is_equal_approx(_target_speed, clamped_speed):
+		return
+	_target_speed = clamped_speed
+	target_speed_changed.emit(_target_speed)

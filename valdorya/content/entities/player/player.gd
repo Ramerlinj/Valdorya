@@ -139,13 +139,13 @@ func _update_interaction_target() -> void:
 		elif train_motion.is_waiting_for_freight_clear():
 			interaction_prompt.text = "Espera a que el tren de carga despeje la vía"
 		elif train_motion.is_station_departure_blocked():
-			interaction_prompt.text = "Completa la secuencia de puertas en la palanca central"
+			interaction_prompt.text = "Completa la secuencia de puertas en el control"
 		elif train_motion.is_route_complete():
 			interaction_prompt.text = (
 				"Recorrido terminado · " + train_motion.get_route_status()
 			)
 		else:
-			interaction_prompt.text = "[R] Aumentar marcha · [F] Freno de servicio"
+			interaction_prompt.text = "Palancas de cabina con [E] · R/F"
 	else:
 		interaction_prompt.text = ""
 

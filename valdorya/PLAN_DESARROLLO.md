@@ -188,6 +188,8 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Añadir frenado automático de aproximación y parada a velocidad cero en Pinoazul.
 - [x] Añadir indicador de velocidad en el HUD y controles contextuales de aceleración/freno de
   servicio desde la cabina.
+- [x] Añadir palancas físicas de marcha y freno en la cabina.
+- [x] Añadir raíles visibles y un suelo lateral transitable provisional a lo largo de la vía.
 - [x] Añadir un tablero funcional mínimo de instrumentación en la consola.
 - [x] Dividir la vía en tramos para saber si están libres u ocupados.
 - [x] Añadir semáforos verde/amarillo/rojo con iconos y avisos sonoros de alto/precaución.
@@ -275,6 +277,16 @@ los umbrales siguen siendo provisionales. Falta validar mediante una prueba manu
 nivel percibido del audio de señales. La integración de letreros y límites en curvas reales y la curva
 jugable se difieren al Hito 7, por decisión de alcance. La salida tras Pinoazul sigue siendo recta; el
 apartadero actual es solo blockout de la zona de carga.
+La cabina incorpora ahora dos palancas físicas sobre la consola: `CabThrottleLever` (marcha, sube un
+escalón de 0,6 m/s por `E`) y `CabBrakeLever` (freno de servicio, aplica objetivo cero y permanece
+aplicado hasta volver a usar la marcha), con indicador, rótulo de estado y manilla animada; `R` y `F`
+se mantienen como alternativa de teclado y el aviso contextual de cabina lo indica. Las palancas
+reflejan el bloqueo de salida por puertas y se actualizan con las señales de velocidad objetivo,
+freno y checkpoint.
+También hay un corredor provisional `TrackCorridor` con balasto, dos raíles, traviesas y franjas
+laterales transitables de 1,9 m a nivel del piso del vagón a ambos lados de la vía; la franja
+izquierda deja el hueco del andén de Pinoazul para no solaparlo. Todo el corredor es blockout
+simple hasta el hito de mundo/arte.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
 seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda
@@ -286,6 +298,7 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 - [x] Implementar la secuencia de parada: freno seguro, control de puertas y confirmación
   antes de partir.
 - [x] Permitir que cualquier tripulante opere el control de puertas.
+- [x] Añadir puertas en ambos lados con control por lado desde la cabina y junto a cada puerta.
 - [x] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
   papeles, sin expulsar a pasajeros o jugadores.
 - [x] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
@@ -296,9 +309,9 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 
 **Progreso (primer incremento):** hay un andén de blockout de 28 m en Pinoazul, en el lado izquierdo
 del vagón (`x` de −6,5 a −1,8 m en la escena), con superficie a `y=0`, borde amarillo, banco y cartel
-«PINOAZUL». El tren ya se detiene alineado con el andén al llegar a la estación. El vagón tiene un
-hueco practicable de 1,4 m en la pared izquierda con dos hojas deslizantes y colisión que se
-deshabilita a partir del 50% de apertura. La palanca central inicial (`WagonBody/PrototypeLever`)
+«PINOAZUL». El tren ya se detiene alineado con el andén al llegar a la estación. El vagón tiene
+huecos practicables de 1,4 m en ambas paredes laterales con dos hojas deslizantes por lado y
+colisión que se deshabilita a partir del 50% de apertura. La palanca central inicial (`WagonBody/PrototypeLever`)
 se sustituyó en el cuarto incremento por un control de puertas junto a la puerta, operable sin
 restricción de rol ni de puesto de conducción: al llegar a Pinoazul el bloqueo de
 salida impide acelerar desde cabina hasta completar la secuencia «abrir puertas → cerrar puertas →
@@ -364,6 +377,20 @@ circular entre opciones y sin cubrir la pantalla. Pruebas `test_door_control.gd`
 `test_dialogue_interaction.gd`; capturas de control en `/tmp/opencode/door_control_closed.png`,
 `/tmp/opencode/door_control_open.png`, `/tmp/opencode/dialogue_prompt.png`,
 `/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`.
+
+**Progreso (quinto incremento):** el vagón tiene puertas en ambos lados (hueco derecho con colisión
+y hojas propias) y cada lado mantiene estado, progreso, bloqueador, panel de pared y LED
+independientes. En cabina hay dos interruptores etiquetados `IZQ` y `DER` que abren, cierran y
+confirman la salida del lado elegido; junto a cada puerta se mantiene el panel interior/exterior y
+la interacción `E` sobre la puerta cerrada. En Pinoazul el andén y el servicio de pasajeros usan el
+lado izquierdo: abrir el lado derecho no libera el interbloqueo de salida hasta completar la
+secuencia izquierda abrir → cerrar → confirmar; el lado derecho puede abrirse o cerrarse en
+cualquier momento. La prueba `test_cab_controls_and_corridor.gd` cubre palancas de marcha/freno
+por rayo y `E`, bloqueo por estación, interruptores de puertas por lado, panel/doorway derechos,
+secuencia de estación y corredor; capturas de control en
+`/tmp/opencode/cab_controls_overview.png`, `/tmp/opencode/cab_throttle_prompt.png`,
+`/tmp/opencode/cab_brake_prompt.png`, `/tmp/opencode/right_door_open.png` y
+`/tmp/opencode/corridor_rails_walkway.png`.
 
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
 con Lía y termina la primera entrega.

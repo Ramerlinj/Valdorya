@@ -1,0 +1,77 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://content/machines/train_doors/prototype_cab_door_switch.gd" id="1_switch_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_switch"]
+size = Vector3(0.26, 0.46, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_switch_base"]
+size = Vector3(0.2, 0.06, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_switch_arm"]
+size = Vector3(0.045, 0.2, 0.045)
+
+[sub_resource type="SphereMesh" id="SphereMesh_switch_knob"]
+radius = 0.045
+height = 0.09
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_switch_indicator"]
+size = Vector3(0.05, 0.035, 0.035)
+
+[sub_resource type="StandardMaterial3D" id="Material_switch_base"]
+albedo_color = Color(0.12, 0.13, 0.14, 1)
+metallic = 0.6
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Material_switch_arm"]
+albedo_color = Color(0.78, 0.66, 0.42, 1)
+metallic = 0.55
+roughness = 0.35
+
+[node name="CabDoorSwitch" type="StaticBody3D" node_paths=PackedStringArray("handle_pivot", "indicator", "status_label")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_switch_script")
+handle_pivot = NodePath("HandlePivot")
+indicator = NodePath("Indicator")
+status_label = NodePath("StatusLabel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.22, 0.03)
+shape = SubResource("BoxShape3D_switch")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("BoxMesh_switch_base")
+material_override = SubResource("Material_switch_base")
+
+[node name="HandlePivot" type="Node3D" parent="."]
+position = Vector3(0, 0.06, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="HandlePivot"]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("BoxMesh_switch_arm")
+material_override = SubResource("Material_switch_arm")
+
+[node name="Knob" type="MeshInstance3D" parent="HandlePivot"]
+position = Vector3(0, 0.21, 0)
+mesh = SubResource("SphereMesh_switch_knob")
+material_override = SubResource("Material_switch_arm")
+
+[node name="Indicator" type="MeshInstance3D" parent="."]
+position = Vector3(0.075, 0.075, 0.075)
+mesh = SubResource("BoxMesh_switch_indicator")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, -0.08, 0.19)
+billboard = 1
+text = "IZQ"
+modulate = Color(0.94, 0.9, 0.8, 1)
+outline_size = 4
+outline_modulate = Color(0.04, 0.04, 0.04, 1)
+font_size = 16
+pixel_size = 0.0025
+horizontal_alignment = 1
+vertical_alignment = 1

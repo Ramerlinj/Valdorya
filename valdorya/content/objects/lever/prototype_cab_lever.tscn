@@ -1,0 +1,85 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://content/objects/lever/prototype_cab_lever.gd" id="1_lever_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lever"]
+size = Vector3(0.3, 0.62, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lever_base"]
+size = Vector3(0.24, 0.08, 0.24)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lever_arm"]
+top_radius = 0.028
+bottom_radius = 0.035
+height = 0.5
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_lever_grip"]
+radius = 0.065
+height = 0.13
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_lever_indicator"]
+size = Vector3(0.06, 0.04, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Material_lever_base"]
+albedo_color = Color(0.12, 0.13, 0.14, 1)
+metallic = 0.6
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Material_lever_arm"]
+albedo_color = Color(0.48, 0.5, 0.52, 1)
+metallic = 0.75
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Material_lever_grip"]
+albedo_color = Color(0.88, 0.52, 0.2, 1)
+metallic = 0.15
+roughness = 0.5
+
+[node name="PrototypeCabLever" type="StaticBody3D" node_paths=PackedStringArray("handle_pivot", "indicator", "status_label")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_lever_script")
+handle_pivot = NodePath("HandlePivot")
+indicator = NodePath("Indicator")
+status_label = NodePath("StatusLabel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.29, 0.05)
+shape = SubResource("BoxShape3D_lever")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("BoxMesh_lever_base")
+material_override = SubResource("Material_lever_base")
+
+[node name="HandlePivot" type="Node3D" parent="."]
+position = Vector3(0, 0.08, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="HandlePivot"]
+position = Vector3(0, 0.25, 0)
+mesh = SubResource("CylinderMesh_lever_arm")
+material_override = SubResource("Material_lever_arm")
+
+[node name="Grip" type="MeshInstance3D" parent="HandlePivot"]
+position = Vector3(0, 0.52, 0)
+mesh = SubResource("SphereMesh_lever_grip")
+material_override = SubResource("Material_lever_grip")
+
+[node name="Indicator" type="MeshInstance3D" parent="."]
+position = Vector3(0.1, 0.11, 0.09)
+mesh = SubResource("BoxMesh_lever_indicator")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 0.72, 0.1)
+billboard = 1
+text = "MARCHA\n1.2 m/s"
+modulate = Color(0.94, 0.9, 0.8, 1)
+outline_size = 4
+outline_modulate = Color(0.04, 0.04, 0.04, 1)
+font_size = 18
+pixel_size = 0.0026
+horizontal_alignment = 1
+vertical_alignment = 1

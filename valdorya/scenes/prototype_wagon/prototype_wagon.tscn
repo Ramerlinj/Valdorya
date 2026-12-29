@@ -8,6 +8,9 @@
 [ext_resource type="Script" uid="uid://c7hkeiprealv5" path="res://content/machines/prototype_train/prototype_checkpoint_recovery.gd" id="7_checkpoint_recovery"]
 [ext_resource type="PackedScene" uid="uid://cihvj3by463m2" path="res://content/machines/train_doors/train_doors.tscn" id="8_train_doors"]
 [ext_resource type="PackedScene" path="res://content/entities/passenger/prototype_passenger_service.tscn" id="9_passenger_service"]
+[ext_resource type="PackedScene" path="res://content/objects/lever/prototype_cab_lever.tscn" id="10_cab_lever"]
+[ext_resource type="PackedScene" path="res://content/machines/train_doors/prototype_cab_door_switch.tscn" id="11_cab_door_switch"]
+[ext_resource type="Script" path="res://content/world/prototype_track_corridor.gd" id="12_track_corridor"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -122,11 +125,19 @@ size = Vector3(0.2, 1, 7.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_left_wall_lower_rear"]
 size = Vector3(0.2, 1, 4.9)
+[sub_resource type="BoxShape3D" id="BoxShape3D_right_wall_lower_front"]
+size = Vector3(0.2, 1, 7.7)
+[sub_resource type="BoxShape3D" id="BoxShape3D_right_wall_lower_rear"]
+size = Vector3(0.2, 1, 4.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_left_wall_lower_front"]
 size = Vector3(0.2, 1, 7.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_left_wall_lower_rear"]
+size = Vector3(0.2, 1, 4.9)
+[sub_resource type="BoxMesh" id="BoxMesh_right_wall_lower_front"]
+size = Vector3(0.2, 1, 7.7)
+[sub_resource type="BoxMesh" id="BoxMesh_right_wall_lower_rear"]
 size = Vector3(0.2, 1, 4.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_side_wall_upper"]
@@ -372,9 +383,13 @@ shape = SubResource("BoxShape3D_side_wall_pillar")
 position = Vector3(-1.7, 1.7, 2.8)
 shape = SubResource("BoxShape3D_side_wall_pillar")
 
-[node name="RightWallLower" type="CollisionShape3D" parent="WagonBody"]
-position = Vector3(1.7, 0.5, 0)
-shape = SubResource("BoxShape3D_side_wall_lower")
+[node name="RightWallLowerFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 0.5, -3.15)
+shape = SubResource("BoxShape3D_right_wall_lower_front")
+
+[node name="RightWallLowerRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(1.7, 0.5, 4.55)
+shape = SubResource("BoxShape3D_right_wall_lower_rear")
 
 [node name="RightWallUpper" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(1.7, 2.7, 0)
@@ -467,9 +482,14 @@ position = Vector3(-1.7, 1.7, 2.8)
 mesh = SubResource("BoxMesh_side_wall_pillar")
 material_override = SubResource("Material_walls")
 
-[node name="RightWallLower" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
-position = Vector3(1.7, 0.5, 0)
-mesh = SubResource("BoxMesh_side_wall_lower")
+[node name="RightWallLowerFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 0.5, -3.15)
+mesh = SubResource("BoxMesh_right_wall_lower_front")
+material_override = SubResource("Material_walls")
+
+[node name="RightWallLowerRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(1.7, 0.5, 4.55)
+mesh = SubResource("BoxMesh_right_wall_lower_rear")
 material_override = SubResource("Material_walls")
 
 [node name="RightWallUpper" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
@@ -674,6 +694,26 @@ train_motion = NodePath("../WagonBody")
 [node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion")]
 train_motion = NodePath("..")
 
+[node name="CabThrottleLever" parent="WagonBody" instance=ExtResource("10_cab_lever") node_paths=PackedStringArray("train_motion")]
+position = Vector3(-0.62, 1.2, -14.12)
+mode = 0
+train_motion = NodePath("..")
+
+[node name="CabBrakeLever" parent="WagonBody" instance=ExtResource("10_cab_lever") node_paths=PackedStringArray("train_motion")]
+position = Vector3(0.62, 1.2, -14.12)
+mode = 1
+train_motion = NodePath("..")
+
+[node name="CabDoorSwitchLeft" parent="WagonBody" instance=ExtResource("11_cab_door_switch") node_paths=PackedStringArray("doors")]
+position = Vector3(-0.16, 1.2, -14.12)
+side = 0
+doors = NodePath("../TrainDoors")
+
+[node name="CabDoorSwitchRight" parent="WagonBody" instance=ExtResource("11_cab_door_switch") node_paths=PackedStringArray("doors")]
+position = Vector3(0.16, 1.2, -14.12)
+side = 1
+doors = NodePath("../TrainDoors")
+
 [node name="TracksideMarkers" type="Node3D" parent="."]
 
 [node name="LeftMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
@@ -770,6 +810,9 @@ position = Vector3(0, 0, -600)
 
 [node name="RoutePoint_TestEnd" type="Marker3D" parent="TrainRoute"]
 position = Vector3(0, 0, -800)
+
+[node name="TrackCorridor" type="Node3D" parent="."]
+script = ExtResource("12_track_corridor")
 
 [node name="TrackBlocks" type="Node3D" parent="."]
 
