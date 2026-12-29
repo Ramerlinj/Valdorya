@@ -21,6 +21,7 @@ const INTERACTION_RETURN_DURATION: float = 0.14
 const TRAIN_CONTROL_LOCAL_MIN_Z: float = -15.5
 const TRAIN_CONTROL_LOCAL_MAX_Z: float = -12.5
 const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
+const CHECKPOINT_PLAYER_LOCAL_OFFSET: Vector3 = Vector3(0.0, 0.0, 2.2)
 
 @export_range(0.5, 8.0, 0.1) var movement_speed: float = 4.5
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
@@ -45,6 +46,8 @@ var _train_sway_phase: float = 0.0
 var _train_sway_factor: float = 0.0
 var _interaction_tool_rest_position: Vector3 = Vector3.ZERO
 var _interaction_tool_tween: Tween = null
+var _checkpoint_platform_carry_suppressed: bool = false
+var _saved_platform_floor_layers: int = 0
 
 
 func _ready() -> void:
@@ -80,6 +83,7 @@ func _ready() -> void:
 	if is_instance_valid(train_motion):
 		train_motion.travel_speed_changed.connect(_on_train_speed_changed)
 		train_motion.route_status_changed.connect(_on_route_status_changed)
+		train_motion.checkpoint_restored.connect(move_to_checkpoint_spawn)
 		train_motion.speed_advisory_changed.connect(_on_speed_advisory_changed)
 		if is_instance_valid(train_motion.damageable_component):
 			train_motion.damageable_component.integrity_changed.connect(
@@ -102,6 +106,13 @@ func _process(delta: float) -> void:
 func _update_interaction_target() -> void:
 	interaction_ray.force_raycast_update()
 	_current_interactable = null
+	if (
+		is_instance_valid(train_motion)
+		and _is_near_driver_controls()
+		and train_motion.is_derailed()
+	):
+		interaction_prompt.text = "Descarrilado · recuperando el tren"
+		return
 	if (
 		is_instance_valid(train_motion)
 		and _is_near_driver_controls()
@@ -135,6 +146,26 @@ func _on_train_speed_changed(speed: float) -> void:
 
 func _on_route_status_changed(status: String) -> void:
 	route_status_label.text = status
+
+
+## Moves the player to the safe cab spawn after the train restores its checkpoint.
+func move_to_checkpoint_spawn(_station_name: String) -> void:
+	if not is_instance_valid(train_motion):
+		return
+
+	global_position = train_motion.to_global(CHECKPOINT_PLAYER_LOCAL_OFFSET)
+	velocity = Vector3.ZERO
+	if not _checkpoint_platform_carry_suppressed:
+		_saved_platform_floor_layers = platform_floor_layers
+	_checkpoint_platform_carry_suppressed = true
+	platform_floor_layers = 0
+	_current_interactable = null
+	if is_instance_valid(_interaction_tool_tween):
+		_interaction_tool_tween.kill()
+		_interaction_tool_tween = null
+	_hide_interaction_tool()
+	_update_train_damage_status()
+	_update_interaction_target()
 
 
 func _on_speed_advisory_changed(advisory: String, severity: int) -> void:
@@ -322,6 +353,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta
 
 	move_and_slide()
+	if _checkpoint_platform_carry_suppressed:
+		_checkpoint_platform_carry_suppressed = false
+		platform_floor_layers = _saved_platform_floor_layers
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -336,6 +370,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and train_motion.has_route()
 		and not train_motion.is_route_complete()
 		and not train_motion.is_waiting_for_freight_clear()
+		and not train_motion.is_derailed()
 	):
 		train_motion.increase_target_speed()
 		get_viewport().set_input_as_handled()
@@ -345,6 +380,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and _is_near_driver_controls()
 		and train_motion.has_route()
 		and not train_motion.is_route_complete()
+		and not train_motion.is_derailed()
 	):
 		train_motion.apply_service_brake()
 		get_viewport().set_input_as_handled()

@@ -197,8 +197,9 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [ ] Integrar letreros de velocidad máxima antes de curvas jugables (hay un letrero provisional
   en la recta de prueba).
 - [x] Añadir avisos graduales de exceso de velocidad en el tablero y en el movimiento del tren.
-- [ ] Implementar descarrilamiento solo al superar claramente el margen peligroso.
-- [ ] Al descarrilar, reiniciar desde la última estación.
+- [x] Implementar descarrilamiento solo al superar claramente el margen peligroso,
+  manteniendo el exceso sostenido dentro de la zona de prueba.
+- [x] Al descarrilar, reiniciar automáticamente desde la última estación y conservar el daño.
 - [ ] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
   antes de medirlas.
 
@@ -220,38 +221,64 @@ de 200 m, hasta el fin de tramo de prueba a 800 m. Hay ocho bloques de señaliza
 hasta ese extremo y un bloque oculto y silencioso de despeje (800–824 m) para seguir registrando la
 huella frontal aproximada del tren, sin presentar una vía transitable más allá del fin de prueba. La
 longitud del corredor y la separación entre señales siguen siendo valores de blockout, no escala final.
-Como preparación para una recuperación futura, el controlador conserva en memoria Puerto Bruma como
-checkpoint inicial y actualiza nombre, distancia e índice de ruta al alcanzar otra estación; aún no
-implementa reinicio ni descarrilamiento.
+El controlador conserva en memoria Puerto Bruma como checkpoint inicial y actualiza nombre, distancia
+e índice de ruta al alcanzar otra estación. La restauración desde el último checkpoint (API pública
+usada por la recuperación automática y las pruebas headless) devuelve tren, cabina, jugador, carguero,
+bloques, señales y HUD a un estado coherente en Puerto Bruma o Pinoazul; conserva el daño. En Puerto
+Bruma el carguero vuelve a iniciar su aproximación; en Pinoazul permanece estacionado en el apartadero
+hasta que la cola del tren supera el margen de despeje. Tras viajar montado, la restauración espera un
+tick de física para que el cuerpo sincronizado se asiente antes de recolocar al jugador y suprime el
+arrastre de plataforma de ese paso; así el jugador termina en el punto seguro sin deslizarse,
+comprobado con el descarrilamiento real de la escena. El descarrilamiento se activa tras 1,5 s por
+encima de 1,8 veces el límite real dentro de la zona, aplica daño una sola vez, inmoviliza el tren y
+solicita esa recuperación tras una pausa breve que se congela si el juego está en pausa. Durante ese
+aviso la cabina indica que el tren está descarrilado y bloquea marcha y freno. Sus umbrales y daño son
+provisionales y pasan pruebas headless de zona, persistencia, activación única, pausa y restauración
+automática.
 La ocupación determina el aspecto de cada señal: rojo si su bloque está ocupado, amarillo si el
 siguiente bloque está ocupado y verde si ambos están libres. Los aspectos visibles usan formas
-geométricas distinguibles; los cambios a rojo/amarillo reproducen un aviso espacial breve, con alcance
-configurado provisionalmente a 160 m para el espaciado de prueba; falta ajustar su nivel al escucharlo
-en partida. Se comprobaron mediante pruebas las transiciones de aspecto, la ocupación/liberación y
-el disparo del audio. Ahora aparece un tren de carga de blockout, controlado por el juego: avanza
-hacia Pinoazul, muestra «CEDA EL PASO», ocupa los mismos bloques
-y los libera tras una parada breve. La ocupación se registra por tren para que liberar la carga
-no borre la del tren del jugador. Sus velocidades, tiempos y 65 puntos de daño son provisionales.
-La señalización sigue siendo informativa; avanzar a suficiente velocidad hasta alcanzar la huella de
-ruta del tren de carga provoca un contacto aproximado por distancia, frena en el punto de contacto y
-daña el acople delantero. El tren espera a que la carga despeje la vía antes de aceptar otra marcha.
-La consola y el HUD mantienen visible el estado dañado hasta repararlo. El acople expone una
-operación `repair()`, pero la interacción para repararlo se implementará en el Hito 6.
-Frenar al ver rojo evita el choque. No se usan cuerpos
-físicos de colisión entre los trenes: el cálculo es provisional y se limita a este tramo recto.
-El carguero aún circula en el mismo sentido y no hay vía de cruce ni apartadero, así que el criterio
-de encontrarse/pasarse con él sigue pendiente. También hay un único letrero de 9 km/h y un tramo recto
+geométricas distinguibles; en la vía principal, los cambios a rojo/amarillo reproducen un aviso
+espacial breve, con alcance configurado provisionalmente a 160 m para el espaciado de prueba. Los dos
+WAV son mono a 22,05 kHz con pico medido de −15,4 dBFS y el reproductor 3D está a 0 dB con unidad de
+80 m y distancia máxima de 160 m; como aún no hay otros sonidos de referencia, falta ajustar el nivel
+percibido al escucharlo en partida. Se comprobaron mediante pruebas las transiciones de aspecto, la
+ocupación/liberación y el disparo del audio, incluidos los cambios provocados por el carguero; las
+señales visuales del apartadero no llevan reproductor de audio para no duplicar avisos. El tren de
+carga de blockout muestra «CEDA EL PASO», ocupa los bloques de la vía principal durante la
+aproximación y entra gradualmente a un apartadero paralelo con ocupación y señales propias; durante el
+cambio, ambos tramos quedan protegidos. El tren del jugador puede esperarlo en rojo, reanudar el
+recorrido, pasar al carguero detenido con separación lateral y liberar el apartadero solo cuando la
+cola del tren haya despejado el margen. Con el carguero partiendo a 300 m, una medición headless de la
+escena completa da llegada del jugador a la señal de 500 m (frenando a 2,4 m/s en la zona de 9 km/h) a
+los 104,1 s, parada en 495,5 m y 18,4 s de espera en rojo mientras el carguero entra al apartadero a
+los 125,0 s; la estación se alcanza a los 151,4 s y el carguero libera el apartadero a los 157,8 s. Si
+se ignora el rojo, el contacto ocurre a los 118,3 s (front=572,9 m, desplazamiento lateral 3,2 m) con
+65 puntos de daño. Mantener 6 m/s en la zona descarrila a los 59,9 s (front=369,0 m), conserva 55% de
+integridad y recupera en Puerto Bruma. Una regresión headless recorre la espera, la entrada al
+apartadero, la parada en Pinoazul y el adelantamiento sin daño ni ocupación falsa en la vía principal.
+La distancia y velocidad del carguero, la geometría del apartadero (vías paralelas de blockout, sin
+desvío dibujado en la transición) y sus márgenes siguen siendo valores de blockout; las cifras
+anteriores son mediciones provisionales de calibración. La
+señalización sigue siendo informativa: ignorar el rojo y alcanzar la huella del carguero provoca el
+contacto aproximado, detiene el tren y daña el acople delantero. El HUD y la consola mantienen el daño
+hasta repararlo; la interacción de reparación corresponde al Hito 6. No se usan cuerpos físicos de
+colisión entre trenes: la protección sigue calculándose por distancia de ruta y está limitada a este
+tramo recto.
+También hay un único letrero de 9 km/h y un tramo recto
 de aviso configurable. Como valores provisionales de prueba, el letrero está a 260 m, la zona cubre las
 distancias de ruta 360–420 m, el preaviso aparece hasta 240 m antes de la zona y el margen adicional de
 frenado es de 30 m. El HUD y la consola muestran la proximidad, avisan cuándo iniciar el frenado según
 la velocidad y distinguen exceso moderado/alto; un balanceo leve acompaña los dos niveles de exceso y
-respeta la opción de movimiento reducido. El aviso es informativo y no cambia la velocidad objetivo ni
-descarrila el tren. El límite y los umbrales también siguen siendo provisionales. Falta integrar los
-letreros y límites en curvas reales. La salida tras Pinoazul sigue siendo recta: no hay curva jugable
-ni vía de cruce/apartadero. Siguen pendientes el descarrilamiento y la recuperación.
+respeta la opción de movimiento reducido. El aviso anticipado es informativo; la protección de
+descarrilamiento solo actúa al superar sostenidamente el margen de peligro configurado. El límite y
+los umbrales siguen siendo provisionales. Falta validar mediante una prueba manual las cifras y el
+nivel percibido del audio de señales. La integración de letreros y límites en curvas reales y la curva
+jugable se difieren al Hito 7, por decisión de alcance. La salida tras Pinoazul sigue siendo recta; el
+apartadero actual es solo blockout de la zona de carga.
 
-**Criterio de salida:** una partida puede avanzar, frenar, obedecer señales y cruzarse con un
-tren de carga; el riesgo de curva es comprensible y el reinicio funciona.
+**Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
+seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda
+explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 
 ### Hito 4 — Estaciones, puertas y pasajeros
 

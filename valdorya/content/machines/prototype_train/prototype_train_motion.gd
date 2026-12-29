@@ -7,7 +7,9 @@ class_name PrototypeTrainMotion
 signal travel_speed_changed(speed: float)
 signal route_status_changed(status: String)
 signal station_arrived(station_name: String)
+signal checkpoint_restored(station_name: String)
 signal freight_collision_occurred(component_name: String, remaining_integrity: float)
+signal derailment_occurred
 signal speed_advisory_changed(advisory: String, severity: int)
 
 const MAX_TRAVEL_SPEED: float = 6.0
@@ -20,6 +22,9 @@ const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
 const OCCUPANT_ID: StringName = &"player_train"
 const FREIGHT_COLLISION_DAMAGE: float = 65.0
+const DERAILMENT_DAMAGE: float = 45.0
+const DERAILMENT_DANGER_MULTIPLIER: float = 1.8
+const DERAILMENT_REQUIRED_SECONDS: float = 1.5
 const SPEED_LIMIT_DISPLAY_DISTANCE: float = 240.0
 const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 
@@ -45,6 +50,11 @@ var _route_distance_travelled: float = 0.0
 var _at_station: bool = false
 var _route_status: String = ""
 var _waiting_for_freight_clear: bool = false
+var _derailment_danger_duration: float = 0.0
+var _derailed: bool = false
+var _checkpoint_restore_pending: bool = false
+var _checkpoint_restore_sync_frames: int = 0
+var _checkpoint_restore_station_name: String = ""
 var _speed_limit_zone_valid: bool = false
 var _speed_advisory_text: String = ""
 var _speed_advisory_severity: int = 0
@@ -112,6 +122,16 @@ func _disable_for_invalid_route(error_message: String) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _checkpoint_restore_pending:
+		if _checkpoint_restore_sync_frames > 0:
+			_checkpoint_restore_sync_frames -= 1
+		else:
+			_checkpoint_restore_pending = false
+			checkpoint_restored.emit(_checkpoint_restore_station_name)
+
+	if _derailed:
+		return
+
 	_update_route_stop_speed_limit()
 	if _speed_control_enabled:
 		var previous_speed: float = travel_speed
@@ -143,6 +163,44 @@ func _physics_process(delta: float) -> void:
 	_advance_route_point_if_reached()
 	_update_track_block_occupancy()
 	_update_speed_advisory()
+	_update_derailment_danger(delta)
+
+
+func _update_derailment_danger(delta: float) -> void:
+	if not _speed_limit_zone_valid:
+		_derailment_danger_duration = 0.0
+		return
+
+	var front_route_distance: float = get_front_route_distance()
+	if (
+		front_route_distance < speed_limit_start_route_distance
+		or front_route_distance > speed_limit_end_route_distance
+		or travel_speed < speed_limit_meters_per_second * DERAILMENT_DANGER_MULTIPLIER
+	):
+		_derailment_danger_duration = 0.0
+		return
+
+	_derailment_danger_duration += delta
+	if _derailment_danger_duration >= DERAILMENT_REQUIRED_SECONDS:
+		_trigger_derailment()
+
+
+func _trigger_derailment() -> void:
+	if _derailed:
+		return
+
+	_derailed = true
+	_derailment_danger_duration = 0.0
+	travel_speed = 0.0
+	_target_speed = 0.0
+	_speed_control_enabled = true
+	damageable_component.apply_damage(DERAILMENT_DAMAGE)
+	_set_route_status("Descarrilamiento")
+	_update_track_block_occupancy(false)
+	_update_speed_advisory()
+	travel_speed_changed.emit(travel_speed)
+	_update_control_panel()
+	derailment_occurred.emit()
 
 
 func _update_track_block_occupancy(play_alerts: bool = true) -> void:
@@ -211,9 +269,28 @@ func is_waiting_for_freight_clear() -> bool:
 	return _waiting_for_freight_clear
 
 
+## Reports whether the train is immobilized after a derailment.
+func is_derailed() -> bool:
+	return _derailed
+
+
 ## Returns the route distance at the front of the player train.
 func get_front_route_distance() -> float:
 	return _route_distance_travelled + TRAIN_FRONT_EXTENT
+
+
+## Reports whether the rear of the train cleared a route distance and its safety margin.
+func has_train_tail_cleared_route_distance(
+	route_distance: float,
+	clearance_margin: float = 0.0
+) -> bool:
+	if not is_finite(route_distance) or not is_finite(clearance_margin):
+		return false
+
+	return (
+		_route_distance_travelled - TRAIN_REAR_EXTENT
+		> route_distance + maxf(clearance_margin, 0.0)
+	)
 
 
 func _on_damageable_integrity_changed(
@@ -519,6 +596,79 @@ func get_last_station_checkpoint() -> Dictionary[String, Variant]:
 	}
 
 
+## Validates that checkpoint data still matches the last checkpoint recorded by this route.
+func can_restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool:
+	if not has_route() or not has_last_station_checkpoint() or checkpoint.is_empty():
+		return false
+
+	var station_name_value: Variant = checkpoint.get("station_name", "")
+	var route_distance_value: Variant = checkpoint.get("route_distance", -1.0)
+	var next_point_index_value: Variant = checkpoint.get("next_route_point_index", -1)
+	if (
+		typeof(station_name_value) != TYPE_STRING
+		or typeof(route_distance_value) not in [TYPE_FLOAT, TYPE_INT]
+		or typeof(next_point_index_value) != TYPE_INT
+	):
+		return false
+
+	var checkpoint_route_distance: float = float(route_distance_value)
+	var next_route_point_index: int = int(next_point_index_value)
+	return (
+		str(station_name_value) == _last_station_name
+		and not _last_station_name.is_empty()
+		and is_equal_approx(checkpoint_route_distance, _last_station_route_distance)
+		and is_finite(checkpoint_route_distance)
+		and checkpoint_route_distance >= 0.0
+		and checkpoint_route_distance <= get_route_length()
+		and next_route_point_index == _last_station_next_route_point_index
+		and next_route_point_index >= 0
+		and next_route_point_index <= _route_points.size()
+	)
+
+
+## Restores route state from validated checkpoint data without repairing train damage.
+func restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool:
+	if not can_restore_station_checkpoint(checkpoint):
+		return false
+
+	var station_name: String = _last_station_name
+	var checkpoint_route_distance: float = _last_station_route_distance
+	var next_route_point_index: int = _last_station_next_route_point_index
+	var checkpoint_position: Vector3 = get_route_position_at_distance(
+		checkpoint_route_distance
+	)
+	var movement_offset: Vector3 = checkpoint_position - global_position
+
+	global_position = checkpoint_position
+	if is_instance_valid(cab_collision_body):
+		cab_collision_body.global_position += movement_offset
+	_route_distance_travelled = checkpoint_route_distance
+	_route_point_index = next_route_point_index
+	_at_station = (
+		_route_point_index > 0
+		and _route_points[_route_point_index - 1].is_in_group(&"train_station")
+	)
+	travel_speed = 0.0
+	_target_speed = 0.0
+	_speed_control_enabled = true
+	_waiting_for_freight_clear = false
+	_derailment_danger_duration = 0.0
+	_derailed = false
+
+	if _at_station:
+		_set_route_status("En estación: %s" % station_name)
+	else:
+		_set_route_status(_get_route_status())
+	_update_track_block_occupancy(false)
+	_update_speed_advisory()
+	travel_speed_changed.emit(travel_speed)
+	_update_control_panel()
+	_checkpoint_restore_station_name = station_name
+	_checkpoint_restore_sync_frames = 1
+	_checkpoint_restore_pending = true
+	return true
+
+
 ## Reports whether the train has a usable route.
 func has_route() -> bool:
 	return not _route_points.is_empty()
@@ -565,7 +715,12 @@ func get_route_position_at_distance(route_distance: float) -> Vector3:
 
 ## Raises the requested speed by one throttle notch.
 func increase_target_speed() -> void:
-	if not has_route() or is_route_complete() or _waiting_for_freight_clear:
+	if (
+		not has_route()
+		or is_route_complete()
+		or _waiting_for_freight_clear
+		or _derailed
+	):
 		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
 		_target_speed = travel_speed
@@ -579,6 +734,8 @@ func increase_target_speed() -> void:
 
 ## Requests a service stop using the train's normal braking rate.
 func apply_service_brake() -> void:
+	if _derailed:
+		return
 	_speed_control_enabled = true
 	_target_speed = 0.0
 	_update_control_panel()

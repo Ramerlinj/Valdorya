@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://drnkmavf10p24" path="res://content/machines/prototype_track_block/prototype_track_block.tscn" id="4_track_block"]
 [ext_resource type="PackedScene" uid="uid://7072ykiqwrfo" path="res://content/machines/prototype_freight_train/prototype_freight_train.tscn" id="5_freight_train"]
 [ext_resource type="Script" uid="uid://cc84cu1mo2msx" path="res://content/machines/prototype_train/prototype_train_damageable_component.gd" id="6_damageable_component"]
+[ext_resource type="Script" uid="uid://c7hkeiprealv5" path="res://content/machines/prototype_train/prototype_checkpoint_recovery.gd" id="7_checkpoint_recovery"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -183,6 +184,21 @@ roughness = 0.38
 albedo_color = Color(0.12, 0.13, 0.14, 1)
 metallic = 0.2
 roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_passing_siding_bed"]
+size = Vector3(2.6, 0.16, 300)
+
+[sub_resource type="BoxMesh" id="BoxMesh_passing_siding_rail"]
+size = Vector3(0.12, 0.12, 300)
+
+[sub_resource type="StandardMaterial3D" id="Material_passing_siding_bed"]
+albedo_color = Color(0.24, 0.22, 0.18, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Material_passing_siding_rail"]
+albedo_color = Color(0.42, 0.45, 0.46, 1)
+metallic = 0.65
+roughness = 0.56
 
 [node name="PrototypeWagon" type="Node3D"]
 
@@ -747,13 +763,53 @@ position = Vector3(3, 0, -800)
 start_route_distance = 800.0
 end_route_distance = 824.0
 
-[node name="PrototypeFreightTrain" parent="." instance=ExtResource("5_freight_train") node_paths=PackedStringArray("route_motion", "track_blocks_root")]
+[node name="PassingSiding" type="Node3D" parent="."]
+position = Vector3(5, 0, -550)
+
+[node name="BallastBed" type="MeshInstance3D" parent="PassingSiding"]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("BoxMesh_passing_siding_bed")
+material_override = SubResource("Material_passing_siding_bed")
+
+[node name="LeftRail" type="MeshInstance3D" parent="PassingSiding"]
+position = Vector3(-0.7, 0.08, 0)
+mesh = SubResource("BoxMesh_passing_siding_rail")
+material_override = SubResource("Material_passing_siding_rail")
+
+[node name="RightRail" type="MeshInstance3D" parent="PassingSiding"]
+position = Vector3(0.7, 0.08, 0)
+mesh = SubResource("BoxMesh_passing_siding_rail")
+material_override = SubResource("Material_passing_siding_rail")
+
+[node name="PassingSidingBlocks" type="Node3D" parent="."]
+
+[node name="PassingBlock01" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
+aspect_audio_player = null
+position = Vector3(8, 0, -475)
+start_route_distance = 400.0
+end_route_distance = 550.0
+
+[node name="PassingBlock02" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
+aspect_audio_player = null
+position = Vector3(8, 0, -625)
+start_route_distance = 550.0
+end_route_distance = 700.0
+
+[node name="PrototypeFreightTrain" parent="." instance=ExtResource("5_freight_train") node_paths=PackedStringArray("route_motion", "track_blocks_root", "siding_track_blocks_root")]
 route_motion = NodePath("../WagonBody")
 track_blocks_root = NodePath("../TrackBlocks")
-start_route_distance = 440.0
-exit_route_distance = 600.0
-travel_speed = 1.6
-station_dwell_seconds = 8.0
+siding_track_blocks_root = NodePath("../PassingSidingBlocks")
+start_route_distance = 300.0
+siding_transition_start_route_distance = 560.0
+siding_entry_route_distance = 600.0
+travel_speed = 2.4
+passing_siding_lateral_offset = 5.0
+
+[node name="CheckpointRecovery" type="Node" parent="." node_paths=PackedStringArray("train_motion", "freight_train", "player")]
+script = ExtResource("7_checkpoint_recovery")
+train_motion = NodePath("../WagonBody")
+freight_train = NodePath("../PrototypeFreightTrain")
+player = NodePath("../Player")
 
 [node name="DamageableCoupling" type="Node" parent="WagonBody"]
 script = ExtResource("6_damageable_component")
