@@ -445,15 +445,28 @@ de Mara a Inés, la respuesta de la campana y el encendido del primer farol.
 
 ### Hito 5 — Misiones, dinero y tiendas
 
-- [ ] Crear objetivos de misión con estado claro: aceptar, completar y cobrar.
-- [ ] Implementar bolsa de correo y entrega de la carta de Mara.
+- [x] Crear objetivos de misión con estado claro: aceptar, completar y cobrar.
+- [x] Implementar bolsa de correo y entrega de la carta de Mara.
 - [ ] Añadir encargos opcionales de habitantes y pasajeros.
-- [ ] Crear un fondo de dinero compartido por la tripulación.
+- [x] Crear un fondo de dinero compartido por la tripulación.
 - [ ] Añadir tienda sencilla disponible en la estación.
 - [ ] Vender carbón, repuestos básicos y una mejora/decoración local.
 - [ ] Añadir reparación de emergencia temporal cuando falte dinero para una pieza esencial.
 - [ ] Ajustar recompensas y precios para que las misiones principales permitan continuar sin
   repetir trabajos por obligación.
+
+**Progreso (primer incremento):** `PrototypeMissionService` gestiona la primera misión,
+«La carta que esperaba la vía», con estados claros `AVAILABLE → ACTIVE → COMPLETED → CLAIMED`.
+Lía lleva ahora una bolsa de correo visible y ofrece aceptar el encargo en su diálogo a bordo;
+al entregar la carta a Inés la misión pasa a completada y el diálogo posterior de Inés permite
+reclamar la recompensa. Al cobrarla se ingresan **120 monedas** en el fondo compartido
+(`get_shared_money()` / `get_fund_text()`), que solo puede cobrarse una vez por entrega. El HUD
+muestra el objetivo actual y el fondo (`Misión: …` / `Fondo: 0 monedas`); tras el cobro, Inés pasa
+a su diálogo de recompensa ya pagada. La restauración de checkpoint reinicia misión, entrega y
+diálogos pero conserva el fondo compartido (como el daño), de modo que el dinero persiste entre
+intentos. La prueba `valdorya/tests/test_missions_and_fund.gd` cubre aceptación, entrega,
+cobro único, HUD y checkpoint; el resto de la tienda, encargos opcionales y reparación de
+emergencia queda para los siguientes incrementos.
 
 **Criterio de salida:** completar la primera misión acredita dinero compartido y permite comprar
 algo útil sin riesgo de bloquear la partida.

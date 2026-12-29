@@ -12,11 +12,14 @@ const DIALOGUE_LIA_PLATFORM: StringName = &"lia_platform"
 const DIALOGUE_LIA_DELIVERED: StringName = &"lia_delivered"
 const DIALOGUE_INES_WAITING: StringName = &"ines_waiting"
 const DIALOGUE_INES_DELIVERED: StringName = &"ines_delivered"
+const DIALOGUE_INES_CLAIMED: StringName = &"ines_claimed"
 
 const ACTION_GREET: StringName = &"greet"
 const ACTION_ASK_BELL: StringName = &"ask_bell"
 const ACTION_BOARD_TRAIN: StringName = &"board_train"
 const ACTION_DELIVER_LETTER: StringName = &"deliver_letter"
+const ACTION_ACCEPT_LETTER_MISSION: StringName = &"accept_letter_mission"
+const ACTION_CLAIM_LETTER_MISSION: StringName = &"claim_letter_mission"
 
 
 ## Returns every dialogue id available in the prototype catalog.
@@ -30,6 +33,7 @@ static func get_known_ids() -> Array[StringName]:
 		DIALOGUE_LIA_DELIVERED,
 		DIALOGUE_INES_WAITING,
 		DIALOGUE_INES_DELIVERED,
+		DIALOGUE_INES_CLAIMED,
 	]
 
 
@@ -52,6 +56,8 @@ static func get_dialogue(dialogue_id: StringName) -> PrototypeDialogue:
 			return _build_ines_waiting_dialogue()
 		DIALOGUE_INES_DELIVERED:
 			return _build_ines_delivered_dialogue()
+		DIALOGUE_INES_CLAIMED:
+			return _build_ines_claimed_dialogue()
 		_:
 			return null
 
@@ -200,6 +206,12 @@ static func _build_lia_onboard_dialogue() -> PrototypeDialogue:
 		"Solo por los dibujos de Mara. Dicen que su campana se oía desde el valle.",
 		[_option("Despedirse.", &"", ACTION_GREET)]
 	)
+	var line_accepted: PrototypeDialogueLine = _line(
+		&"accepted",
+		"Lía",
+		"¡Gracias! Mara estará tranquila sabiendo que la carta llega a Pinoazul.",
+		[_option("Despedirse.", &"", ACTION_GREET)]
+	)
 	var start_line: PrototypeDialogueLine = _line(
 		&"start",
 		"Lía",
@@ -207,6 +219,7 @@ static func _build_lia_onboard_dialogue() -> PrototypeDialogue:
 		[
 			_option("¿Qué lleva la carta?", &"letter"),
 			_option("¿Conoce Pinoazul?", &"pinoazul"),
+			_option("Ayudaré con la carta.", &"accepted", ACTION_ACCEPT_LETTER_MISSION),
 			_option("Llegaremos pronto.", &"", ACTION_GREET),
 		]
 	)
@@ -214,7 +227,7 @@ static func _build_lia_onboard_dialogue() -> PrototypeDialogue:
 	dialogue.dialogue_id = DIALOGUE_LIA_ONBOARD
 	dialogue.default_speaker = "Lía"
 	dialogue.start_id = &"start"
-	dialogue.lines = [start_line, line_card, line_pinoazul]
+	dialogue.lines = [start_line, line_card, line_pinoazul, line_accepted]
 	return dialogue
 
 
@@ -277,7 +290,7 @@ static func _build_ines_waiting_dialogue() -> PrototypeDialogue:
 	var line_thanks: PrototypeDialogueLine = _line(
 		&"thanks",
 		"Inés",
-		"¡La carta de Mara! Después de tanto tiempo... Gracias, Lía. Escuchen: la campana ya responde.",
+		"¡La carta de Mara! Después de tanto tiempo... Gracias, Lía. Escuchen: la campana ya responde. Pedidme la recompensa cuando queráis.",
 		[_option("Despedirse.", &"", ACTION_GREET)]
 	)
 	var line_history: PrototypeDialogueLine = _line(
@@ -305,6 +318,12 @@ static func _build_ines_waiting_dialogue() -> PrototypeDialogue:
 
 
 static func _build_ines_delivered_dialogue() -> PrototypeDialogue:
+	var line_reward: PrototypeDialogueLine = _line(
+		&"reward",
+		"Inés",
+		"Mara dejó prometidas 120 monedas para quien devolviera la carta. Son vuestras.",
+		[_option("Gracias, Inés.", &"", ACTION_GREET)]
+	)
 	var line_bell: PrototypeDialogueLine = _line(
 		&"bell",
 		"Inés",
@@ -316,12 +335,37 @@ static func _build_ines_delivered_dialogue() -> PrototypeDialogue:
 		"Inés",
 		"La campana vuelve a sonar y el farol ha despertado. Dile a Mara que Pinoazul no olvida a sus viajeros.",
 		[
+			_option("Reclamar la recompensa de Mara.", &"reward", ACTION_CLAIM_LETTER_MISSION),
 			_option("Se lo diremos.", &"", ACTION_GREET),
 			_option("¿Cómo funciona la campana?", &"bell"),
 		]
 	)
 	var dialogue: PrototypeDialogue = PrototypeDialogue.new()
 	dialogue.dialogue_id = DIALOGUE_INES_DELIVERED
+	dialogue.default_speaker = "Inés"
+	dialogue.start_id = &"start"
+	dialogue.lines = [start_line, line_reward, line_bell]
+	return dialogue
+
+
+static func _build_ines_claimed_dialogue() -> PrototypeDialogue:
+	var line_bell: PrototypeDialogueLine = _line(
+		&"bell",
+		"Inés",
+		"Orienta a los trenes entre la niebla. Ahora que El Lucero ha vuelto, volverá a cantar cada amanecer.",
+		[_option("Despedirse.", &"", ACTION_GREET)]
+	)
+	var start_line: PrototypeDialogueLine = _line(
+		&"start",
+		"Inés",
+		"Ya tenéis la recompensa de Mara. Que El Lucero siga iluminando la línea.",
+		[
+			_option("Gracias, Inés.", &"", ACTION_GREET),
+			_option("¿Cómo funciona la campana?", &"bell"),
+		]
+	)
+	var dialogue: PrototypeDialogue = PrototypeDialogue.new()
+	dialogue.dialogue_id = DIALOGUE_INES_CLAIMED
 	dialogue.default_speaker = "Inés"
 	dialogue.start_id = &"start"
 	dialogue.lines = [start_line, line_bell]

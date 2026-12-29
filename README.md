@@ -15,8 +15,11 @@ El blockout jugable incluye:
 - Un andén de blockout en Pinoazul, puertas deslizantes en ambos lados del vagón con controles
   `IZQ`/`DER` desde cabina y paneles interiores/exteriores, pasajeros que suben y bajan, y
   diálogos breves con opciones disponibles para cualquier rol.
-- La primera entrega del Hito 4: Lía, aprendiz de correo, viaja a bordo y baja en Pinoazul; Inés,
-  la campanera, recibe la carta de Mara, la campana vuelve a sonar y se enciende el primer farol.
+- La primera entrega del Hito 4: Lía, aprendiz de correo, viaja a bordo con su bolsa y baja en
+  Pinoazul; Inés, la campanera, recibe la carta de Mara, la campana vuelve a sonar y se enciende el
+  primer farol.
+- El primer incremento del Hito 5: misión «La carta que esperaba la vía» con estados de aceptar,
+  completar y cobrar, recompensa de 120 monedas y fondo compartido visible en el HUD.
 - Raíles, traviesas, balasto y franjas laterales transitables provisionales, con el tren elevado
   sobre la vía y salto con `Espacio` para volver a bordo.
 - Menú de pausa con opción de balanceo de cámara. Las cifras, el audio y el arte son provisionales.

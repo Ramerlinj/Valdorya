@@ -37,7 +37,7 @@ shading_mode = 0
 metallic = 0.55
 roughness = 0.38
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "stop_guidance_label", "pause_menu", "dialogue_panel")]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "stop_guidance_label", "mission_label", "fund_label", "pause_menu", "dialogue_panel")]
 script = ExtResource("1_player_script")
 head = NodePath("Head")
 interaction_ray = NodePath("Head/Camera3D/InteractionRay")
@@ -48,6 +48,8 @@ route_status_label = NodePath("HUD/RouteStatusLabel")
 damage_status_label = NodePath("HUD/TrainDamageLabel")
 speed_advisory_label = NodePath("HUD/SpeedAdvisoryLabel")
 stop_guidance_label = NodePath("HUD/StopGuidanceLabel")
+mission_label = NodePath("HUD/MissionLabel")
+fund_label = NodePath("HUD/FundLabel")
 pause_menu = NodePath("HUD/PauseMenu")
 dialogue_panel = NodePath("HUD/DialoguePanel")
 
@@ -103,6 +105,34 @@ theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
 text = "WASD mover · Espacio saltar · Ratón mirar · E usar · Palancas en cabina · Esc menú"
+
+[node name="MissionLabel" type="Label" parent="HUD"]
+offset_left = 18.0
+offset_top = 50.0
+offset_right = 760.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.98, 0.9, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = ""
+autowrap_mode = 2
+
+[node name="FundLabel" type="Label" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 44.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.95, 0.82, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+text = "Fondo: 0 monedas"
 
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8

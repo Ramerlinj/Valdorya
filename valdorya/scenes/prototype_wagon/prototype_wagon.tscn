@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://content/objects/first_lantern/prototype_first_lantern.tscn" id="14_first_lantern"]
 [ext_resource type="Script" path="res://content/entities/delivery/prototype_first_delivery_service.gd" id="15_delivery_service"]
 [ext_resource type="PackedScene" path="res://content/entities/passenger/prototype_passenger.tscn" id="16_passenger"]
+[ext_resource type="Script" path="res://content/entities/mission/prototype_mission_service.gd" id="17_mission_service"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -1044,6 +1045,12 @@ passenger_service = NodePath("../StationPassengers")
 ines = NodePath("../StationPlatform/Ines")
 bell = NodePath("../StationPlatform/StationBell")
 lantern = NodePath("../StationPlatform/FirstLantern")
+
+[node name="FirstMission" type="Node3D" parent="." node_paths=PackedStringArray("player", "delivery", "train_motion")]
+script = ExtResource("17_mission_service")
+player = NodePath("../Player")
+delivery = NodePath("../FirstDelivery")
+train_motion = NodePath("../WagonBody")
 
 [node name="DamageableCoupling" type="Node" parent="WagonBody"]
 script = ExtResource("6_damageable_component")

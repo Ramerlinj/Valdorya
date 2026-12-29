@@ -35,6 +35,8 @@ const FALL_RECOVERY_Y: float = -3.0
 @export var interaction_prompt: Label
 @export var train_speed_label: Label
 @export var route_status_label: Label
+@export var mission_label: Label
+@export var fund_label: Label
 @export var stop_guidance_label: Label
 @export var damage_status_label: Label
 @export var speed_advisory_label: Label
@@ -65,6 +67,8 @@ func _ready() -> void:
 		or not is_instance_valid(interaction_prompt)
 		or not is_instance_valid(train_speed_label)
 		or not is_instance_valid(route_status_label)
+		or not is_instance_valid(mission_label)
+		or not is_instance_valid(fund_label)
 		or not is_instance_valid(stop_guidance_label)
 		or not is_instance_valid(damage_status_label)
 		or not is_instance_valid(speed_advisory_label)
@@ -513,6 +517,20 @@ func open_dialogue(dialogue: PrototypeDialogue) -> bool:
 	interaction_prompt.text = ""
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	return true
+
+
+## Updates the HUD mission objective line from the mission service.
+func set_mission_status_text(text: String) -> void:
+	if is_instance_valid(mission_label):
+		mission_label.text = text
+		mission_label.visible = not text.is_empty()
+
+
+## Updates the HUD shared-fund line from the mission service.
+func set_fund_text(text: String) -> void:
+	if is_instance_valid(fund_label):
+		fund_label.text = text
+		fund_label.visible = not text.is_empty()
 
 
 ## Closes the active dialogue, if any.

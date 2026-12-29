@@ -13,6 +13,7 @@ enum State {
 }
 
 @export var display_name: String = "Pasajero"
+@export var carries_mailbag: bool = false
 @export var dialogue_id: StringName = &""
 @export var body_color: Color = Color(0.35, 0.48, 0.56, 1.0)
 @export var starts_on_board: bool = false
@@ -116,7 +117,11 @@ func _build_visual() -> void:
 		_visual_root.add_child(leg)
 
 	var satchel_mesh: BoxMesh = BoxMesh.new()
-	satchel_mesh.size = Vector3(0.12, 0.22, 0.2)
+	satchel_mesh.size = (
+		Vector3(0.17, 0.27, 0.26) if carries_mailbag else Vector3(0.12, 0.22, 0.2)
+	)
+	if carries_mailbag:
+		satchel_material.albedo_color = Color(0.85, 0.64, 0.2, 1.0)
 	var satchel: MeshInstance3D = MeshInstance3D.new()
 	satchel.name = "Satchel"
 	satchel.position = Vector3(0.29, 0.8, 0.02)

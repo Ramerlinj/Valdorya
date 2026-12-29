@@ -22,6 +22,7 @@ var _lia: PrototypePassenger = null
 var _letter_delivered: bool = false
 var _delivery_pending: bool = false
 var _delivery_count: int = 0
+var _mission_claimed: bool = false
 var _lia_dialogue_id: StringName = &""
 var _ines_dialogue_id: StringName = &""
 
@@ -93,6 +94,7 @@ func request_delivery() -> bool:
 func reset_delivery(reset_counter: bool = false) -> void:
 	_letter_delivered = false
 	_delivery_pending = false
+	_mission_claimed = false
 	if reset_counter:
 		_delivery_count = 0
 	if is_instance_valid(bell):
@@ -103,6 +105,15 @@ func reset_delivery(reset_counter: bool = false) -> void:
 	_ines_dialogue_id = &""
 	_refresh_dialogues()
 	delivery_reset.emit()
+
+
+## Marks the first mission reward as claimed so Inés switches to her paid dialogue.
+func set_mission_claimed(claimed: bool) -> void:
+	if _mission_claimed == claimed:
+		return
+	_mission_claimed = claimed
+	_ines_dialogue_id = &""
+	_refresh_dialogues()
 
 
 func _can_deliver_now() -> bool:
@@ -150,11 +161,13 @@ func _refresh_dialogues() -> void:
 		_lia_dialogue_id = next_lia_dialogue
 		_lia.set_dialogue_id(next_lia_dialogue)
 
-	var next_ines_dialogue: StringName = (
-		PrototypeDialogueCatalog.DIALOGUE_INES_DELIVERED
-		if _letter_delivered
-		else PrototypeDialogueCatalog.DIALOGUE_INES_WAITING
-	)
+	var next_ines_dialogue: StringName = PrototypeDialogueCatalog.DIALOGUE_INES_WAITING
+	if _letter_delivered:
+		next_ines_dialogue = (
+			PrototypeDialogueCatalog.DIALOGUE_INES_CLAIMED
+			if _mission_claimed
+			else PrototypeDialogueCatalog.DIALOGUE_INES_DELIVERED
+		)
 	if next_ines_dialogue != _ines_dialogue_id:
 		_ines_dialogue_id = next_ines_dialogue
 		ines.set_dialogue_id(next_ines_dialogue)

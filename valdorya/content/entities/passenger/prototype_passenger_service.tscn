@@ -10,6 +10,7 @@ station_name = "Pinoazul"
 [node name="Lia" parent="." instance=ExtResource("2_passenger")]
 display_name = "Lía"
 dialogue_id = &"lia_onboard"
+carries_mailbag = true
 body_color = Color(0.72, 0.56, 0.24, 1)
 starts_on_board = true
 boards_at_station = false
