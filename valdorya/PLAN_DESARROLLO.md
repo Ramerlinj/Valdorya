@@ -282,17 +282,40 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 
 ### Hito 4 — Estaciones, puertas y pasajeros
 
-- [ ] Crear un andén de prueba y alinear/detener el tren en él.
-- [ ] Implementar la secuencia de parada: freno seguro, palanca central, puertas y confirmación
+- [x] Crear un andén de prueba y alinear/detener el tren en él.
+- [x] Implementar la secuencia de parada: freno seguro, palanca central, puertas y confirmación
   antes de partir.
-- [ ] Permitir que cualquier tripulante opere la palanca central.
-- [ ] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
+- [x] Permitir que cualquier tripulante opere la palanca central.
+- [x] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
   papeles, sin expulsar a pasajeros o jugadores.
 - [ ] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
 - [ ] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
 - [ ] Crear a Lía, aprendiz de correo, y la entrega recurrente.
 - [ ] Crear a la campanera de Pinoazul como vieja amiga de Mara.
 - [ ] Añadir respuesta de la campana y reactivación del primer farol.
+
+**Progreso (primer incremento):** hay un andén de blockout de 28 m en Pinoazul, en el lado izquierdo
+del vagón (`x` de −6,5 a −1,8 m en la escena), con superficie a `y=0`, borde amarillo, banco y cartel
+«PINOAZUL». El tren ya se detiene alineado con el andén al llegar a la estación. El vagón tiene un
+hueco practicable de 1,4 m en la pared izquierda con dos hojas deslizantes y colisión que se
+deshabilita a partir del 50% de apertura. La palanca central (`WagonBody/PrototypeLever`) controla
+las puertas sin restricción de rol ni de puesto de conducción: al llegar a Pinoazul el bloqueo de
+salida impide acelerar desde cabina hasta completar la secuencia «abrir puertas → cerrar puertas →
+confirmar salida»; cerrar exige esperar a que terminen de deslizarse y el HUD/la consola indican el
+bloqueo y el paso pendiente. Volver a abrir tras confirmar reactiva el bloqueo. La restauración de
+checkpoint y el descarrilamiento cierran las puertas y reinician el estado de estación; el
+interbloqueo se expone mediante `PrototypeTrainDepartureInterlock`. Las puertas también pueden
+abrirse o cerrarse en marcha: al hacerlo con el tren en movimiento suenan un viento en bucle y un
+deslizamiento provisionales, se mueven cortinas y papeles por animación y sin impulsos físicos, y
+se comprobó con una prueba headless que el jugador no sale despedido ni pierde el piso (salir
+voluntariamente por la puerta en marcha aún no tiene recuperación específica). La consola de cabina
+muestra `SALIDA BLOQUEADA` junto al paso pendiente y, fuera de esa secuencia, el estado de puertas.
+Los dos WAV nuevos son mono a
+22,05 kHz generados para el prototipo (picos de −18 dBFS para el viento y −14 dBFS para la puerta);
+su volumen y encaje artístico siguen pendientes de escucha manual, igual que el audio de señales del
+Hito 3. Las puertas todavía no se sincronizan por red (multijugador sigue pospuesto) y los pasajeros,
+Lía, la campanera y el farol quedan para los siguientes incrementos. Capturas de control en
+`/tmp/opencode/station_doors_interior.png` y `/tmp/opencode/station_doors_platform.png`.
 
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
 con Lía y termina la primera entrega.

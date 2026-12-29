@@ -130,6 +130,8 @@ func _update_interaction_target() -> void:
 			interaction_prompt.text = "Ruta no disponible"
 		elif train_motion.is_waiting_for_freight_clear():
 			interaction_prompt.text = "Espera a que el tren de carga despeje la vía"
+		elif train_motion.is_station_departure_blocked():
+			interaction_prompt.text = "Completa la secuencia de puertas en la palanca central"
 		elif train_motion.is_route_complete():
 			interaction_prompt.text = (
 				"Recorrido terminado · " + train_motion.get_route_status()
@@ -371,6 +373,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and not train_motion.is_route_complete()
 		and not train_motion.is_waiting_for_freight_clear()
 		and not train_motion.is_derailed()
+		and not train_motion.is_station_departure_blocked()
 	):
 		train_motion.increase_target_speed()
 		get_viewport().set_input_as_handled()

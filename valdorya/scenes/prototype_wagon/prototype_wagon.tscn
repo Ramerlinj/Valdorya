@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://7072ykiqwrfo" path="res://content/machines/prototype_freight_train/prototype_freight_train.tscn" id="5_freight_train"]
 [ext_resource type="Script" uid="uid://cc84cu1mo2msx" path="res://content/machines/prototype_train/prototype_train_damageable_component.gd" id="6_damageable_component"]
 [ext_resource type="Script" uid="uid://c7hkeiprealv5" path="res://content/machines/prototype_train/prototype_checkpoint_recovery.gd" id="7_checkpoint_recovery"]
+[ext_resource type="PackedScene" uid="uid://cihvj3by463m2" path="res://content/machines/train_doors/train_doors.tscn" id="8_train_doors"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -116,6 +117,18 @@ radial_segments = 16
 [sub_resource type="BoxMesh" id="BoxMesh_side_wall_lower"]
 size = Vector3(0.2, 1, 14)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_left_wall_lower_front"]
+size = Vector3(0.2, 1, 7.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_left_wall_lower_rear"]
+size = Vector3(0.2, 1, 4.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_left_wall_lower_front"]
+size = Vector3(0.2, 1, 7.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_left_wall_lower_rear"]
+size = Vector3(0.2, 1, 4.9)
+
 [sub_resource type="BoxMesh" id="BoxMesh_side_wall_upper"]
 size = Vector3(0.2, 0.6, 14)
 
@@ -200,6 +213,40 @@ albedo_color = Color(0.42, 0.45, 0.46, 1)
 metallic = 0.65
 roughness = 0.56
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_platform_slab"]
+size = Vector3(4.7, 0.24, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform_slab"]
+size = Vector3(4.7, 0.24, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform_edge"]
+size = Vector3(0.24, 0.012, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform_post"]
+size = Vector3(0.16, 2.2, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform_sign"]
+size = Vector3(2.4, 0.6, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_platform_bench"]
+size = Vector3(0.55, 0.12, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="Material_platform_slab"]
+albedo_color = Color(0.43, 0.42, 0.39, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Material_platform_edge"]
+albedo_color = Color(0.82, 0.63, 0.24, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Material_platform_post"]
+albedo_color = Color(0.24, 0.19, 0.14, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Material_platform_sign"]
+albedo_color = Color(0.88, 0.82, 0.67, 1)
+roughness = 0.85
+
 [node name="PrototypeWagon" type="Node3D"]
 
 [node name="BlockoutDaylight" type="DirectionalLight3D" parent="."]
@@ -208,7 +255,7 @@ light_color = Color(1, 0.94, 0.82, 1)
 light_energy = 1.1
 shadow_enabled = true
 
-[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label", "damageable_component", "speed_limit_sign_label")]
+[node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label", "damageable_component", "departure_interlock", "speed_limit_sign_label")]
 sync_to_physics = true
 script = ExtResource("3_train_motion")
 travel_speed = 1.2
@@ -217,6 +264,7 @@ route_root = NodePath("../TrainRoute")
 track_blocks_root = NodePath("../TrackBlocks")
 control_panel_label = NodePath("WagonMeshes/ControlPanelDisplay")
 damageable_component = NodePath("DamageableCoupling")
+departure_interlock = NodePath("TrainDoors")
 speed_limit_sign_label = NodePath("../SpeedLimitSign/LimitText")
 speed_limit_start_route_distance = 360.0
 speed_limit_end_route_distance = 420.0
@@ -292,9 +340,13 @@ shape = SubResource("BoxShape3D_control_desk")
 position = Vector3(0, -0.1, 0)
 shape = SubResource("BoxShape3D_floor")
 
-[node name="LeftWallLower" type="CollisionShape3D" parent="WagonBody"]
-position = Vector3(-1.7, 0.5, 0)
-shape = SubResource("BoxShape3D_side_wall_lower")
+[node name="LeftWallLowerFront" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 0.5, -3.15)
+shape = SubResource("BoxShape3D_left_wall_lower_front")
+
+[node name="LeftWallLowerRear" type="CollisionShape3D" parent="WagonBody"]
+position = Vector3(-1.7, 0.5, 4.55)
+shape = SubResource("BoxShape3D_left_wall_lower_rear")
 
 [node name="LeftWallUpper" type="CollisionShape3D" parent="WagonBody"]
 position = Vector3(-1.7, 2.7, 0)
@@ -375,9 +427,14 @@ position = Vector3(0, -0.1, 0)
 mesh = SubResource("BoxMesh_floor")
 material_override = SubResource("Material_floor")
 
-[node name="LeftWallLower" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
-position = Vector3(-1.7, 0.5, 0)
-mesh = SubResource("BoxMesh_side_wall_lower")
+[node name="LeftWallLowerFront" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 0.5, -3.15)
+mesh = SubResource("BoxMesh_left_wall_lower_front")
+material_override = SubResource("Material_walls")
+
+[node name="LeftWallLowerRear" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
+position = Vector3(-1.7, 0.5, 4.55)
+mesh = SubResource("BoxMesh_left_wall_lower_rear")
 material_override = SubResource("Material_walls")
 
 [node name="LeftWallUpper" type="MeshInstance3D" parent="WagonBody/WagonMeshes"]
@@ -617,6 +674,10 @@ train_motion = NodePath("../WagonBody")
 [node name="PrototypeLever" parent="WagonBody" instance=ExtResource("2_lever")]
 position = Vector3(0, 0, -1.1)
 
+[node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion", "lever")]
+train_motion = NodePath("..")
+lever = NodePath("../PrototypeLever")
+
 [node name="TracksideMarkers" type="Node3D" parent="."]
 
 [node name="LeftMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
@@ -810,6 +871,49 @@ script = ExtResource("7_checkpoint_recovery")
 train_motion = NodePath("../WagonBody")
 freight_train = NodePath("../PrototypeFreightTrain")
 player = NodePath("../Player")
+
+[node name="StationPlatform" type="Node3D" parent="."]
+position = Vector3(0, 0, -600)
+
+[node name="PlatformSlab" type="MeshInstance3D" parent="StationPlatform"]
+position = Vector3(-4.15, -0.12, 0)
+mesh = SubResource("BoxMesh_platform_slab")
+material_override = SubResource("Material_platform_slab")
+
+[node name="PlatformEdge" type="MeshInstance3D" parent="StationPlatform"]
+position = Vector3(-1.92, -0.002, 0)
+mesh = SubResource("BoxMesh_platform_edge")
+material_override = SubResource("Material_platform_edge")
+
+[node name="PlatformCollision" type="StaticBody3D" parent="StationPlatform"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StationPlatform/PlatformCollision"]
+position = Vector3(-4.15, -0.12, 0)
+shape = SubResource("BoxShape3D_platform_slab")
+
+[node name="SignPost" type="MeshInstance3D" parent="StationPlatform"]
+position = Vector3(-5.1, 1.1, -2.55)
+mesh = SubResource("BoxMesh_platform_post")
+material_override = SubResource("Material_platform_post")
+
+[node name="SignBoard" type="MeshInstance3D" parent="StationPlatform"]
+position = Vector3(-5.1, 2.35, -2.5)
+mesh = SubResource("BoxMesh_platform_sign")
+material_override = SubResource("Material_platform_sign")
+
+[node name="SignText" type="Label3D" parent="StationPlatform"]
+position = Vector3(-5.1, 2.35, -2.36)
+text = "PINOAZUL"
+modulate = Color(0.14, 0.1, 0.07, 1)
+outline_size = 5
+outline_modulate = Color(0.9, 0.83, 0.66, 1)
+font_size = 64
+pixel_size = 0.0045
+
+[node name="Bench" type="MeshInstance3D" parent="StationPlatform"]
+position = Vector3(-5.9, 0.42, 7)
+mesh = SubResource("BoxMesh_platform_bench")
+material_override = SubResource("Material_platform_post")
 
 [node name="DamageableCoupling" type="Node" parent="WagonBody"]
 script = ExtResource("6_damageable_component")

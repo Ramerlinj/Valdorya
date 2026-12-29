@@ -34,6 +34,7 @@ const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 @export var track_blocks_root: Node3D
 @export var control_panel_label: Label3D
 @export var damageable_component: PrototypeTrainDamageableComponent
+@export var departure_interlock: PrototypeTrainDepartureInterlock
 @export var speed_limit_sign_label: Label3D
 @export_group("Límite de velocidad de prueba")
 @export_range(0.0, 1000.0, 0.5) var speed_limit_start_route_distance: float = 360.0
@@ -77,6 +78,11 @@ func _ready() -> void:
 		)
 		return
 	damageable_component.integrity_changed.connect(_on_damageable_integrity_changed)
+	if is_instance_valid(departure_interlock):
+		if not departure_interlock.interlock_status_changed.is_connected(
+			_update_control_panel
+		):
+			departure_interlock.interlock_status_changed.connect(_update_control_panel)
 
 	if not is_instance_valid(route_root):
 		_disable_for_invalid_route(
@@ -417,6 +423,12 @@ func _update_control_panel() -> void:
 	if not _speed_advisory_text.is_empty():
 		speed_advisory_status = "\n" + _speed_advisory_text.to_upper()
 
+	var interlock_status: String = ""
+	if is_instance_valid(departure_interlock):
+		var raw_interlock_status: String = departure_interlock.get_control_panel_status_text()
+		if not raw_interlock_status.is_empty():
+			interlock_status = "\n" + raw_interlock_status
+
 	var damage_status: String = ""
 	if (
 		is_instance_valid(damageable_component)
@@ -445,12 +457,13 @@ func _update_control_panel() -> void:
 		panel_route_status = panel_route_status.to_upper()
 
 	control_panel_label.text = (
-		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s%s"
+		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s%s%s"
 		% [
 			travel_speed,
 			_target_speed,
 			train_state,
 			panel_route_status,
+			interlock_status,
 			speed_advisory_status,
 			damage_status
 		]
@@ -654,6 +667,8 @@ func restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool
 	_waiting_for_freight_clear = false
 	_derailment_danger_duration = 0.0
 	_derailed = false
+	if is_instance_valid(departure_interlock):
+		departure_interlock.restore_for_checkpoint(_at_station)
 
 	if _at_station:
 		_set_route_status("En estación: %s" % station_name)
@@ -720,6 +735,7 @@ func increase_target_speed() -> void:
 		or is_route_complete()
 		or _waiting_for_freight_clear
 		or _derailed
+		or is_station_departure_blocked()
 	):
 		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
@@ -730,6 +746,19 @@ func increase_target_speed() -> void:
 		_at_station = false
 		_set_route_status(_get_route_status())
 	_update_control_panel()
+
+
+## Reports whether the train is at a station stop or station checkpoint.
+func is_at_station() -> bool:
+	return _at_station
+
+
+## Reports whether a station interlock currently prevents departing.
+func is_station_departure_blocked() -> bool:
+	return (
+		is_instance_valid(departure_interlock)
+		and departure_interlock.is_departure_blocked()
+	)
 
 
 ## Requests a service stop using the train's normal braking rate.

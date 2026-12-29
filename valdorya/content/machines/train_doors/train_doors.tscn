@@ -1,0 +1,148 @@
+[gd_scene load_steps=11 format=3 uid="uid://cihvj3by463m2"]
+
+[ext_resource type="Script" uid="uid://dveppuissb228" path="res://content/machines/train_doors/train_doors.gd" id="1_doors_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_blocker"]
+size = Vector3(0.18, 2.4, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_panel"]
+size = Vector3(0.08, 2.3, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_window"]
+size = Vector3(0.09, 0.5, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_curtain"]
+size = Vector3(0.035, 1.25, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper"]
+size = Vector3(0.32, 0.015, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Material_door"]
+albedo_color = Color(0.36, 0.23, 0.14, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_door_window"]
+albedo_color = Color(0.18, 0.31, 0.35, 1)
+metallic = 0.15
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="Material_curtain"]
+albedo_color = Color(0.58, 0.24, 0.2, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_paper"]
+albedo_color = Color(0.88, 0.83, 0.68, 1)
+roughness = 0.95
+
+[node name="TrainDoors" type="Node3D" node_paths=PackedStringArray("left_leaf", "right_leaf", "door_blocker", "status_label", "wind_audio_player", "door_audio_player", "curtains_root", "papers_root")]
+script = ExtResource("1_doors_script")
+left_leaf = NodePath("LeftLeaf")
+right_leaf = NodePath("RightLeaf")
+door_blocker = NodePath("DoorBlocker/CollisionShape3D")
+status_label = NodePath("StatusLabel")
+wind_audio_player = NodePath("WindDraftPlayer")
+door_audio_player = NodePath("DoorSlidePlayer")
+curtains_root = NodePath("WindEffects/Curtains")
+papers_root = NodePath("WindEffects/Papers")
+
+[node name="LeftLeaf" type="Node3D" parent="."]
+position = Vector3(-1.69, 0, 1.05)
+
+[node name="Panel" type="MeshInstance3D" parent="LeftLeaf"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("BoxMesh_door_panel")
+material_override = SubResource("Material_door")
+
+[node name="Window" type="MeshInstance3D" parent="LeftLeaf"]
+position = Vector3(0, 1.72, 0)
+mesh = SubResource("BoxMesh_door_window")
+material_override = SubResource("Material_door_window")
+
+[node name="RightLeaf" type="Node3D" parent="."]
+position = Vector3(-1.69, 0, 1.75)
+
+[node name="Panel" type="MeshInstance3D" parent="RightLeaf"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("BoxMesh_door_panel")
+material_override = SubResource("Material_door")
+
+[node name="Window" type="MeshInstance3D" parent="RightLeaf"]
+position = Vector3(0, 1.72, 0)
+mesh = SubResource("BoxMesh_door_window")
+material_override = SubResource("Material_door_window")
+
+[node name="DoorBlocker" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorBlocker"]
+position = Vector3(-1.7, 1.2, 1.4)
+shape = SubResource("BoxShape3D_door_blocker")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(-1.32, 2.62, 1.4)
+billboard = 1
+text = "PUERTAS CERRADAS"
+modulate = Color(1, 0.86, 0.58, 1)
+outline_size = 5
+outline_modulate = Color(0.05, 0.035, 0.03, 1)
+font_size = 30
+pixel_size = 0.0045
+
+[node name="DoorSlidePlayer" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-1.5, 1.2, 1.4)
+volume_db = -4.0
+unit_size = 8.0
+max_distance = 25.0
+
+[node name="WindDraftPlayer" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-1.4, 1.7, 1.4)
+volume_db = -36.0
+unit_size = 10.0
+max_distance = 30.0
+
+[node name="WindEffects" type="Node3D" parent="."]
+
+[node name="Curtains" type="Node3D" parent="WindEffects"]
+
+[node name="CurtainFront" type="Node3D" parent="WindEffects/Curtains"]
+position = Vector3(-1.52, 2.38, -2.4)
+
+[node name="Cloth" type="MeshInstance3D" parent="WindEffects/Curtains/CurtainFront"]
+position = Vector3(0, -0.62, 0)
+mesh = SubResource("BoxMesh_curtain")
+material_override = SubResource("Material_curtain")
+
+[node name="CurtainMiddle" type="Node3D" parent="WindEffects/Curtains"]
+position = Vector3(-1.52, 2.38, 0.28)
+
+[node name="Cloth" type="MeshInstance3D" parent="WindEffects/Curtains/CurtainMiddle"]
+position = Vector3(0, -0.62, 0)
+mesh = SubResource("BoxMesh_curtain")
+material_override = SubResource("Material_curtain")
+
+[node name="CurtainRear" type="Node3D" parent="WindEffects/Curtains"]
+position = Vector3(-1.52, 2.38, 2.55)
+
+[node name="Cloth" type="MeshInstance3D" parent="WindEffects/Curtains/CurtainRear"]
+position = Vector3(0, -0.62, 0)
+mesh = SubResource("BoxMesh_curtain")
+material_override = SubResource("Material_curtain")
+
+[node name="Papers" type="Node3D" parent="WindEffects"]
+
+[node name="PaperFront" type="MeshInstance3D" parent="WindEffects/Papers"]
+position = Vector3(-0.9, 0.018, -1.7)
+rotation_degrees = Vector3(0, 18, 0)
+mesh = SubResource("BoxMesh_paper")
+material_override = SubResource("Material_paper")
+
+[node name="PaperMiddle" type="MeshInstance3D" parent="WindEffects/Papers"]
+position = Vector3(0.55, 0.018, -3.1)
+rotation_degrees = Vector3(0, -27, 0)
+mesh = SubResource("BoxMesh_paper")
+material_override = SubResource("Material_paper")
+
+[node name="PaperRear" type="MeshInstance3D" parent="WindEffects/Papers"]
+position = Vector3(0.15, 0.018, 2.55)
+rotation_degrees = Vector3(0, 42, 0)
+mesh = SubResource("BoxMesh_paper")
+material_override = SubResource("Material_paper")
