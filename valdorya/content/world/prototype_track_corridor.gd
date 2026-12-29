@@ -15,7 +15,7 @@ const Minimum_Segment_Length: float = 0.01
 @export_range(0.8, 3.0, 0.05) var rail_gauge: float = 1.4
 @export_range(0.5, 6.0, 0.05) var walkway_width: float = 1.9
 @export_range(1.0, 4.0, 0.05) var walkway_inner_offset: float = 1.8
-@export var walkway_top_y: float = 0.0
+@export var walkway_top_y: float = -0.55
 @export_range(0.05, 1.0, 0.01) var walkway_thickness: float = 0.24
 @export_range(0.5, 6.0, 0.1) var sleeper_spacing: float = 2.0
 @export_range(-1200.0, 0.0, 0.5) var platform_gap_center_z: float = -600.0
@@ -84,7 +84,11 @@ func _build_ballast(corridor_length: float, center_z: float, material: Material)
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.name = &"BallastBed"
 	instance.mesh = mesh
-	instance.position = Vector3(0.0, walkway_top_y - Ballast_Thickness * 0.5, center_z)
+	instance.position = Vector3(
+		0.0,
+		walkway_top_y - 0.04 - Ballast_Thickness * 0.5,
+		center_z
+	)
 	instance.material_override = material
 	add_child(instance)
 
@@ -99,7 +103,7 @@ func _build_rails(corridor_length: float, center_z: float, material: Material) -
 		instance.mesh = mesh
 		instance.position = Vector3(
 			half_gauge * side,
-			walkway_top_y + Rail_Size * 0.5,
+			walkway_top_y - 0.02,
 			center_z
 		)
 		instance.material_override = material
@@ -123,7 +127,7 @@ func _build_sleepers(corridor_length: float, material: Material) -> void:
 			index,
 			Transform3D(
 				Basis.IDENTITY,
-				Vector3(0.0, walkway_top_y + Sleeper_Height * 0.5, sleeper_z)
+				Vector3(0.0, walkway_top_y - Sleeper_Height * 0.5, sleeper_z)
 			)
 		)
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()

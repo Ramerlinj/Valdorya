@@ -277,16 +277,19 @@ los umbrales siguen siendo provisionales. Falta validar mediante una prueba manu
 nivel percibido del audio de señales. La integración de letreros y límites en curvas reales y la curva
 jugable se difieren al Hito 7, por decisión de alcance. La salida tras Pinoazul sigue siendo recta; el
 apartadero actual es solo blockout de la zona de carga.
-La cabina incorpora ahora dos palancas físicas sobre la consola: `CabThrottleLever` (marcha, sube un
-escalón de 0,6 m/s por `E`) y `CabBrakeLever` (freno de servicio, aplica objetivo cero y permanece
-aplicado hasta volver a usar la marcha), con indicador, rótulo de estado y manilla animada; `R` y `F`
-se mantienen como alternativa de teclado y el aviso contextual de cabina lo indica. Las palancas
-reflejan el bloqueo de salida por puertas y se actualizan con las señales de velocidad objetivo,
-freno y checkpoint.
+La cabina incorpora dos palancas físicas sobre la consola: `CabThrottleLever` (marcha, regulable
+continuamente haciendo clic sobre ella y arrastrando el ratón arriba/abajo, o por saltos de 0,6 m/s
+con `E`; `R` sigue como alternativa) y `CabBrakeLever` (freno de emergencia enclavado que se pone o
+quita con `E`, clic o `F` indistintamente con el tren parado, arrancando o en marcha, y que no se
+libera al accionar la marcha), ambas con indicador, rótulo de estado y manilla animada. El jugador
+puede saltar con `Espacio` (altura suficiente para volver al piso del vagón desde el suelo lateral).
+Las palancas reflejan el bloqueo de salida por puertas y se actualizan con las señales de velocidad
+objetivo, freno de emergencia y checkpoint.
 También hay un corredor provisional `TrackCorridor` con balasto, dos raíles, traviesas y franjas
-laterales transitables de 1,9 m a nivel del piso del vagón a ambos lados de la vía; la franja
-izquierda deja el hueco del andén de Pinoazul para no solaparlo. Todo el corredor es blockout
-simple hasta el hito de mundo/arte.
+laterales transitables de 1,9 m a ambos lados de la vía, situadas 0,55 m por debajo del piso del
+vagón para que el tren quede elevado sobre la vía y los raíles no se vean dentro del tren; la franja
+izquierda deja el hueco del andén de Pinoazul para no solaparlo. Todo el corredor es blockout simple
+hasta el hito de mundo/arte.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
 seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda
@@ -385,9 +388,10 @@ confirman la salida del lado elegido; junto a cada puerta se mantiene el panel i
 la interacción `E` sobre la puerta cerrada. En Pinoazul el andén y el servicio de pasajeros usan el
 lado izquierdo: abrir el lado derecho no libera el interbloqueo de salida hasta completar la
 secuencia izquierda abrir → cerrar → confirmar; el lado derecho puede abrirse o cerrarse en
-cualquier momento. La prueba `test_cab_controls_and_corridor.gd` cubre palancas de marcha/freno
-por rayo y `E`, bloqueo por estación, interruptores de puertas por lado, panel/doorway derechos,
-secuencia de estación y corredor; capturas de control en
+cualquier momento. La prueba `test_cab_controls_and_corridor.gd` cubre la palanca de marcha por
+rayo, `E` y clic-arrastre vertical, el freno de emergencia enclavado en marcha y parado, el bloqueo
+por estación, los interruptores de puertas por lado, el panel y la puerta derechos, la secuencia de
+estación, el corredor rebajado y el salto; capturas de control en
 `/tmp/opencode/cab_controls_overview.png`, `/tmp/opencode/cab_throttle_prompt.png`,
 `/tmp/opencode/cab_brake_prompt.png`, `/tmp/opencode/right_door_open.png` y
 `/tmp/opencode/corridor_rails_walkway.png`.

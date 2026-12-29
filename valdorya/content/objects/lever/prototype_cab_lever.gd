@@ -2,7 +2,7 @@ extends Interactable
 
 class_name PrototypeCabLever
 
-## Physical cab lever for throttle notches or the service brake.
+## Physical cab lever for throttle notches/dragging or the latched emergency brake.
 
 const MODE_THROTTLE: int = 0
 const MODE_BRAKE: int = 1
@@ -14,6 +14,7 @@ const ACTIVE_GREEN: Color = Color(0.3, 0.84, 0.5, 1.0)
 const ACTIVE_RED: Color = Color(0.92, 0.32, 0.24, 1.0)
 const IDLE_COLOR: Color = Color(0.3, 0.33, 0.35, 1.0)
 const HANDLE_FOLLOW_RATE: float = 12.0
+const DRAG_SPEED_PER_PIXEL: float = 0.02
 
 @export_enum("Marcha", "Freno") var mode: int = MODE_THROTTLE
 @export var train_motion: PrototypeTrainMotion
@@ -23,6 +24,7 @@ const HANDLE_FOLLOW_RATE: float = 12.0
 
 var _indicator_material: StandardMaterial3D = StandardMaterial3D.new()
 var _target_angle: float = 0.0
+var _is_dragging: bool = false
 
 
 func _ready() -> void:
@@ -46,6 +48,8 @@ func _ready() -> void:
 		train_motion.target_speed_changed.connect(_on_train_state_changed)
 	if not train_motion.travel_speed_changed.is_connected(_on_train_state_changed):
 		train_motion.travel_speed_changed.connect(_on_train_state_changed)
+	if not train_motion.emergency_brake_changed.is_connected(_on_emergency_brake_changed):
+		train_motion.emergency_brake_changed.connect(_on_emergency_brake_changed)
 	if not train_motion.route_status_changed.is_connected(_on_route_status_changed):
 		train_motion.route_status_changed.connect(_on_route_status_changed)
 	if not train_motion.derailment_occurred.is_connected(_on_train_event):
@@ -79,26 +83,30 @@ func refresh() -> void:
 		return
 	var indicator_color: Color = IDLE_COLOR
 	if mode == MODE_THROTTLE:
+		var target_speed: float = train_motion.get_target_speed()
 		var throttle_ratio: float = clampf(
-			train_motion.get_target_speed() / PrototypeTrainMotion.MAX_TRAVEL_SPEED,
+			target_speed / PrototypeTrainMotion.MAX_TRAVEL_SPEED,
 			0.0,
 			1.0
 		)
 		_target_angle = deg_to_rad(
 			lerpf(THROTTLE_REST_ANGLE, THROTTLE_FULL_ANGLE, throttle_ratio)
 		)
-		prompt_text = _get_throttle_prompt()
-		status_label.text = "MARCHA\n%.1f m/s" % train_motion.get_target_speed()
-		if train_motion.get_target_speed() > 0.001:
+		prompt_text = (
+			"Suelta para fijar la marcha" if _is_dragging else _get_throttle_prompt()
+		)
+		status_label.text = "MARCHA\n%.1f m/s" % target_speed
+		if target_speed > 0.001:
 			indicator_color = ACTIVE_GREEN
 	else:
-		var brake_engaged: bool = (
-			train_motion.is_service_brake_set() or train_motion.is_braking()
-		)
+		var brake_engaged: bool = train_motion.is_emergency_brake_engaged()
 		_target_angle = deg_to_rad(
 			BRAKE_APPLIED_ANGLE if brake_engaged else BRAKE_REST_ANGLE
 		)
-		prompt_text = "Descarrilado" if train_motion.is_derailed() else "Aplicar freno"
+		var brake_prompt: String = "Aplicar freno de emergencia"
+		if brake_engaged:
+			brake_prompt = "Quitar freno de emergencia"
+		prompt_text = brake_prompt
 		status_label.text = (
 			"FRENO\nAPLICADO" if brake_engaged else "FRENO\nLIBRE"
 		)
@@ -108,18 +116,55 @@ func refresh() -> void:
 	_indicator_material.emission = indicator_color
 
 
-## Operates the physical lever: raises the throttle notch or applies the brake.
+## Operates the lever with E: throttle notch or emergency brake toggle.
 func interact(_interactor: Node3D) -> void:
 	if not is_instance_valid(train_motion):
 		return
 	if mode == MODE_THROTTLE:
 		train_motion.increase_target_speed()
 	else:
-		train_motion.apply_service_brake()
+		train_motion.toggle_emergency_brake()
 	refresh()
 
 
+## Starts click-dragging the throttle lever with vertical mouse motion.
+func begin_drag() -> bool:
+	if mode != MODE_THROTTLE or not is_instance_valid(train_motion):
+		return false
+	_is_dragging = true
+	refresh()
+	return true
+
+
+## Stops the current click-drag and restores the normal prompt.
+func end_drag() -> void:
+	if not _is_dragging:
+		return
+	_is_dragging = false
+	refresh()
+
+
+## Reports whether the throttle lever is currently being dragged.
+func is_dragging() -> bool:
+	return _is_dragging
+
+
+## Adjusts the requested speed from captured mouse Y motion (up increases speed).
+func drag_by_mouse(relative_y: float) -> void:
+	if not _is_dragging or not is_instance_valid(train_motion):
+		return
+	var requested_speed: float = clampf(
+		train_motion.get_target_speed() - relative_y * DRAG_SPEED_PER_PIXEL,
+		0.0,
+		PrototypeTrainMotion.MAX_TRAVEL_SPEED
+	)
+	if train_motion.set_target_speed_from_lever(requested_speed):
+		refresh()
+
+
 func _get_throttle_prompt() -> String:
+	if train_motion.is_emergency_brake_engaged():
+		return "Freno de emergencia aplicado"
 	if train_motion.is_derailed():
 		return "Descarrilado"
 	if train_motion.is_waiting_for_freight_clear():
@@ -128,10 +173,14 @@ func _get_throttle_prompt() -> String:
 		return "Salida bloqueada · usa el control de puertas"
 	if train_motion.is_route_complete():
 		return "Recorrido terminado"
-	return "Aumentar velocidad"
+	return "Aumentar velocidad · clic y arrastra"
 
 
 func _on_train_state_changed(_speed: float) -> void:
+	refresh()
+
+
+func _on_emergency_brake_changed(_is_engaged: bool) -> void:
 	refresh()
 
 

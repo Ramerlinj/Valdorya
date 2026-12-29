@@ -101,7 +101,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 16
-text = "WASD mover · Ratón mirar · E usar · Controles del tren en cabina · Esc menú"
+text = "WASD mover · Espacio saltar · Ratón mirar · E usar · Palancas en cabina · Esc menú"
 
 [node name="Crosshair" type="Label" parent="HUD"]
 anchors_preset = 8

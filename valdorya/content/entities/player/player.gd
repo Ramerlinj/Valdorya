@@ -24,6 +24,7 @@ const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 const CHECKPOINT_PLAYER_LOCAL_OFFSET: Vector3 = Vector3(0.0, 0.0, 2.2)
 
 @export_range(0.5, 8.0, 0.1) var movement_speed: float = 4.5
+@export_range(2.0, 10.0, 0.1) var jump_velocity: float = 5.5
 @export_range(0.0005, 0.01, 0.0001) var mouse_sensitivity: float = 0.0025
 @export_range(0.5, 5.0, 0.1) var interaction_distance: float = 3.5
 @export var train_sway_enabled: bool = true
@@ -41,6 +42,7 @@ const CHECKPOINT_PLAYER_LOCAL_OFFSET: Vector3 = Vector3(0.0, 0.0, 2.2)
 
 var _camera_pitch: float = 0.0
 var _dialogue_open: bool = false
+var _dragged_cab_lever: PrototypeCabLever = null
 var _current_interactable: Interactable = null
 var _head_rest_position: Vector3 = Vector3.ZERO
 var _head_rest_roll: float = 0.0
@@ -80,6 +82,7 @@ func _ready() -> void:
 	_interaction_tool_rest_position = interaction_tool.position
 	interaction_prompt.text = ""
 	pause_menu.sway_enabled_changed.connect(_on_sway_enabled_changed)
+	pause_menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 	dialogue_panel.dialogue_closed.connect(_on_dialogue_closed)
 	train_sway_enabled = pause_menu.is_sway_enabled()
 	_head_rest_position = head.position
@@ -130,7 +133,10 @@ func _update_interaction_target() -> void:
 		return
 
 	var collider: Object = interaction_ray.get_collider()
-	if collider is Interactable:
+	if collider is PrototypeCabLever and (collider as PrototypeCabLever).is_dragging():
+		_current_interactable = collider as Interactable
+		interaction_prompt.text = "Arrastra arriba/abajo para regular la marcha"
+	elif collider is Interactable:
 		_current_interactable = collider as Interactable
 		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
 	elif _is_near_driver_controls():
@@ -164,6 +170,7 @@ func move_to_checkpoint_spawn(_station_name: String) -> void:
 		return
 
 	close_dialogue()
+	_end_lever_drag()
 	global_position = train_motion.to_global(CHECKPOINT_PLAYER_LOCAL_OFFSET)
 	velocity = Vector3.ZERO
 	if not _checkpoint_platform_carry_suppressed:
@@ -359,6 +366,9 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_direction.x * movement_speed
 	velocity.z = move_direction.z * movement_speed
 
+	if not _dialogue_open and Input.is_action_just_pressed(&"jump") and is_on_floor():
+		velocity.y = jump_velocity
+
 	if is_on_floor():
 		if velocity.y < 0.0:
 			velocity.y = 0.0
@@ -376,8 +386,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if mouse_button.button_index == MOUSE_BUTTON_LEFT:
+			if mouse_button.pressed:
+				if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+					Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+				else:
+					_update_interaction_target()
+					_try_start_cab_control_click()
+			elif is_instance_valid(_dragged_cab_lever):
+				_end_lever_drag()
+				get_viewport().set_input_as_handled()
 	elif (
 		event.is_action_pressed(&"train_throttle_up")
 		and not event.is_echo()
@@ -387,6 +405,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and not train_motion.is_waiting_for_freight_clear()
 		and not train_motion.is_derailed()
 		and not train_motion.is_station_departure_blocked()
+		and not train_motion.is_emergency_brake_engaged()
 	):
 		train_motion.increase_target_speed()
 		get_viewport().set_input_as_handled()
@@ -394,17 +413,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		event.is_action_pressed(&"train_service_brake")
 		and not event.is_echo()
 		and _is_near_driver_controls()
-		and train_motion.has_route()
-		and not train_motion.is_route_complete()
-		and not train_motion.is_derailed()
+		and is_instance_valid(train_motion)
 	):
-		train_motion.apply_service_brake()
+		train_motion.toggle_emergency_brake()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact"):
 		_interact_with_target()
 	elif event is InputEventMouseMotion:
+		var mouse_motion: InputEventMouseMotion = event as InputEventMouseMotion
+		if is_instance_valid(_dragged_cab_lever):
+			_dragged_cab_lever.drag_by_mouse(mouse_motion.relative.y)
+			get_viewport().set_input_as_handled()
+			return
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			var mouse_motion: InputEventMouseMotion = event as InputEventMouseMotion
 			rotate_y(-mouse_motion.relative.x * mouse_sensitivity)
 			_camera_pitch = clampf(
 				_camera_pitch - mouse_motion.relative.y * mouse_sensitivity,
@@ -416,6 +437,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_end_lever_drag()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -424,6 +446,7 @@ func _interact_with_target() -> void:
 	if not is_instance_valid(_current_interactable):
 		return
 
+	_end_lever_drag()
 	_play_interaction_tool_feedback()
 	_current_interactable.interact(self)
 
@@ -432,6 +455,8 @@ func _interact_with_target() -> void:
 func open_dialogue(dialogue: PrototypeDialogue) -> bool:
 	if _dialogue_open or not is_instance_valid(dialogue_panel):
 		return false
+	_end_lever_drag()
+	_update_interaction_target()
 	if not dialogue_panel.open_dialogue(dialogue):
 		return false
 	_dialogue_open = true
@@ -458,3 +483,30 @@ func _on_dialogue_closed(_dialogue_id: StringName) -> void:
 	if is_instance_valid(pause_menu) and pause_menu.visible:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _try_start_cab_control_click() -> bool:
+	if not is_instance_valid(_current_interactable):
+		return false
+	if not (_current_interactable is PrototypeCabLever):
+		return false
+	var lever: PrototypeCabLever = _current_interactable as PrototypeCabLever
+	if lever.mode == PrototypeCabLever.MODE_THROTTLE:
+		if lever.begin_drag():
+			_dragged_cab_lever = lever
+			_update_interaction_target()
+			return true
+		return false
+	lever.interact(self)
+	return true
+
+
+func _end_lever_drag() -> void:
+	if is_instance_valid(_dragged_cab_lever):
+		_dragged_cab_lever.end_drag()
+	_dragged_cab_lever = null
+
+
+func _on_pause_menu_visibility_changed() -> void:
+	if is_instance_valid(pause_menu) and pause_menu.visible:
+		_end_lever_drag()

@@ -6,6 +6,7 @@ class_name PrototypeTrainMotion
 
 signal travel_speed_changed(speed: float)
 signal target_speed_changed(speed: float)
+signal emergency_brake_changed(is_engaged: bool)
 signal route_status_changed(status: String)
 signal station_arrived(station_name: String)
 signal checkpoint_restored(station_name: String)
@@ -45,6 +46,7 @@ const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 
 var _target_speed: float = 1.2
 var _speed_control_enabled: bool = false
+var _emergency_brake_engaged: bool = false
 var _route_points: Array[Marker3D] = []
 var _track_blocks: Array[PrototypeTrackBlock] = []
 var _route_point_index: int = 0
@@ -122,6 +124,7 @@ func _disable_for_invalid_route(error_message: String) -> void:
 	travel_speed = 0.0
 	_target_speed = 0.0
 	_speed_control_enabled = true
+	_emergency_brake_engaged = false
 	_set_route_status("Ruta no disponible")
 	_update_track_block_occupancy(false)
 	_update_control_panel()
@@ -665,6 +668,7 @@ func restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool
 	travel_speed = 0.0
 	_speed_control_enabled = true
 	_set_target_speed(0.0)
+	set_emergency_brake(false)
 	_waiting_for_freight_clear = false
 	_derailment_danger_duration = 0.0
 	_derailed = false
@@ -737,6 +741,7 @@ func increase_target_speed() -> void:
 		or _waiting_for_freight_clear
 		or _derailed
 		or is_station_departure_blocked()
+		or _emergency_brake_engaged
 	):
 		return
 	if not _speed_control_enabled or _target_speed < travel_speed:
@@ -762,13 +767,48 @@ func is_station_departure_blocked() -> bool:
 	)
 
 
-## Requests a service stop using the train's normal braking rate.
+## Sets or releases the latched emergency/service brake without starting the train.
+func set_emergency_brake(enabled: bool) -> void:
+	if _emergency_brake_engaged == enabled:
+		return
+	_emergency_brake_engaged = enabled
+	_speed_control_enabled = true
+	if enabled:
+		_set_target_speed(0.0)
+	emergency_brake_changed.emit(_emergency_brake_engaged)
+	_update_control_panel()
+
+
+## Toggles the latched emergency/service brake in any train state.
+func toggle_emergency_brake() -> void:
+	set_emergency_brake(not _emergency_brake_engaged)
+
+
+## Compatibility helper: applies the latched emergency/service brake.
 func apply_service_brake() -> void:
 	if _derailed:
 		return
+	set_emergency_brake(true)
+
+
+## Sets the requested speed directly from the draggable cab throttle lever.
+func set_target_speed_from_lever(requested_speed: float) -> bool:
+	if (
+		not has_route()
+		or is_route_complete()
+		or _waiting_for_freight_clear
+		or _derailed
+		or is_station_departure_blocked()
+		or _emergency_brake_engaged
+	):
+		return false
 	_speed_control_enabled = true
-	_set_target_speed(0.0)
+	_set_target_speed(clampf(requested_speed, 0.0, MAX_TRAVEL_SPEED))
+	if _at_station and _target_speed > 0.0:
+		_at_station = false
+		_set_route_status(_get_route_status())
 	_update_control_panel()
+	return true
 
 
 ## Returns the currently requested target speed.
@@ -776,14 +816,19 @@ func get_target_speed() -> float:
 	return _target_speed
 
 
+## Reports whether the latched emergency/service brake is applied.
+func is_emergency_brake_engaged() -> bool:
+	return _emergency_brake_engaged
+
+
 ## Reports whether the train is slowing toward a lower target speed.
 func is_braking() -> bool:
 	return _speed_control_enabled and _target_speed < travel_speed
 
 
-## Reports whether the service brake has the target speed at zero.
+## Compatibility alias for callers that queried whether the brake was set.
 func is_service_brake_set() -> bool:
-	return _speed_control_enabled and _target_speed <= 0.001
+	return _emergency_brake_engaged
 
 
 func _set_target_speed(new_speed: float) -> void:
