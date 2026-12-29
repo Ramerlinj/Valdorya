@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://drnkmavf10p24"]
+[gd_scene load_steps=13 format=3 uid="uid://drnkmavf10p24"]
 
 [ext_resource type="Script" uid="uid://dw7scsywxwtwg" path="res://content/machines/prototype_track_block/prototype_track_block.gd" id="1_track_block"]
 
@@ -59,6 +59,9 @@ emission_enabled = true
 emission = Color(0.01, 1, 0.04, 1)
 emission_energy_multiplier = 1.4
 roughness = 0.28
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_signal_mast"]
+size = Vector3(0.16, 2.2, 0.16)
 
 [node name="PrototypeTrackBlock" type="Node3D" node_paths=PackedStringArray("red_lamp", "yellow_lamp", "green_lamp", "red_light", "yellow_light", "green_light", "aspect_audio_player")]
 script = ExtResource("1_track_block")
@@ -135,3 +138,9 @@ bus = &"Master"
 max_distance = 160.0
 unit_size = 80.0
 max_polyphony = 1
+
+[node name="MastCollision" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MastCollision"]
+position = Vector3(0, 1.1, 0)
+shape = SubResource("BoxShape3D_signal_mast")

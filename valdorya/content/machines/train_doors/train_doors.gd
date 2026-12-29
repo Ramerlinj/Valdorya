@@ -31,6 +31,7 @@ const STATUS_CLOSED: String = "PUERTAS CERRADAS"
 const STATUS_OPEN: String = "PUERTAS ABIERTAS"
 const STATUS_CLOSING: String = "CERRANDO PUERTAS"
 const STATUS_AWAITING_CONFIRMATION: String = "CIERRE · CONFIRMAR SALIDA"
+const STATUS_PASSENGERS_PENDING: String = "PASAJEROS PENDIENTES"
 const STATUS_CONFIRMED: String = "SALIDA CONFIRMADA"
 const PROMPT_OPEN: String = "Abrir puertas"
 const PROMPT_CLOSE: String = "Cerrar puertas"
@@ -39,6 +40,7 @@ const PROMPT_CONFIRM: String = "Confirmar salida"
 const DOOR_PASSABLE_PROGRESS: float = 0.5
 
 @export var train_motion: PrototypeTrainMotion
+@export var passenger_service: PrototypePassengerService
 @export var lever: PrototypeLever
 @export var door_control: PrototypeDoorControl
 @export var right_door_control: PrototypeDoorControl
@@ -67,6 +69,7 @@ var _side_status_labels: Array[Label3D] = []
 var _station_service_active: bool = false
 var _departure_confirmed: bool = false
 var _station_doors_opened: bool = false
+var _current_station_name: String = ""
 var _wind_time: float = 0.0
 var _wind_intensity: float = 0.0
 var _curtain_nodes: Array[Node3D] = []
@@ -210,6 +213,9 @@ func activate_door_control(side: int = SIDE_LEFT) -> void:
 		if _station_doors_opened:
 			if _side_open_progress[side] > 0.001:
 				return
+			if _needs_passenger_service():
+				_set_doors_open(side, true)
+				return
 			_set_departure_confirmed(true)
 			_update_status_ui()
 			return
@@ -263,6 +269,8 @@ func restore_for_checkpoint(at_station: bool) -> void:
 	var right_was_open: bool = _side_doors_open[SIDE_RIGHT]
 	_close_doors_immediately()
 	_station_service_active = at_station
+	if not at_station:
+		_current_station_name = ""
 	_set_departure_confirmed(false)
 	_station_doors_opened = false
 	if left_was_open:
@@ -299,6 +307,8 @@ func get_status_text(side: int = SIDE_LEFT) -> String:
 		if _station_doors_opened:
 			if _side_open_progress[side] > 0.001:
 				return STATUS_CLOSING
+			if _needs_passenger_service():
+				return STATUS_PASSENGERS_PENDING
 			return STATUS_AWAITING_CONFIRMATION
 	return STATUS_CLOSED
 
@@ -315,6 +325,8 @@ func get_side_status_short(side: int = SIDE_LEFT) -> String:
 		if _station_doors_opened:
 			if _side_open_progress[side] > 0.001:
 				return "CERRANDO"
+			if _needs_passenger_service():
+				return "PENDIENTE"
 			return "CERRADA*"
 	return "CERRADA"
 
@@ -328,6 +340,8 @@ func get_door_prompt(side: int = SIDE_LEFT) -> String:
 	if side == SIDE_LEFT and _station_service_active and not _departure_confirmed and _station_doors_opened:
 		if _side_open_progress[side] > 0.001:
 			return PROMPT_CLOSING
+		if _needs_passenger_service():
+			return PROMPT_OPEN
 		return PROMPT_CONFIRM
 	return PROMPT_OPEN
 
@@ -352,8 +366,9 @@ func get_lever_prompt() -> String:
 	return get_door_prompt(SIDE_LEFT)
 
 
-func _on_station_arrived(_station_name: String) -> void:
+func _on_station_arrived(station_name: String) -> void:
 	_station_service_active = true
+	_current_station_name = station_name
 	_set_departure_confirmed(false)
 	_station_doors_opened = (
 		_side_doors_open[SIDE_LEFT] or _side_open_progress[SIDE_LEFT] > 0.001
@@ -362,11 +377,24 @@ func _on_station_arrived(_station_name: String) -> void:
 
 
 func _on_route_status_changed(status: String) -> void:
+	if status.begins_with("En estación: "):
+		_current_station_name = status.trim_prefix("En estación: ")
 	if _station_service_active and not status.begins_with("En estación"):
 		_station_service_active = false
+		_current_station_name = ""
 		_set_departure_confirmed(false)
 		_station_doors_opened = false
 		_update_status_ui()
+
+
+func _needs_passenger_service() -> bool:
+	if not is_instance_valid(passenger_service):
+		return false
+	if _current_station_name.is_empty():
+		return false
+	if passenger_service.station_name != _current_station_name:
+		return false
+	return not passenger_service.is_service_complete()
 
 
 func _on_derailment_occurred() -> void:

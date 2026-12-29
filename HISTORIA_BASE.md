@@ -148,7 +148,7 @@ más adelante en otras estaciones, ayudando a reconstruir la red postal entre lo
 ### La campanera de Pinoazul
 
 Es una vieja amiga de Mara y cuida la campana que orienta a los trenes en Pinoazul. Su nombre
-queda por definir. La carta de Mara le permite reactivar la primera señal local.
+provisional en el prototipo es Inés. La carta de Mara le permite reactivar la primera señal local.
 
 ### El Lucero y las otras tripulaciones
 
@@ -172,12 +172,12 @@ del tren.
 Mara entrega a Lía una carta que debió enviar hace años a su amiga, la campanera de Pinoazul.
 La tripulación lleva el correo atrasado hasta el pueblo.
 
-El viaje enseña los semáforos al ceder el paso a un tren de carga. El tutorial no incluye
-choques ni descarrilamientos: el objetivo es aprender a leer las señales y usar los frenos antes
-de añadir castigos.
+El viaje enseña los semáforos al ceder el paso a un tren de carga. El diseño del tutorial busca
+aprender a leer las señales y usar los frenos sin castigos; el blockout técnico ya incluye
+colisión y descarrilamiento como sistemas de prueba recuperables.
 
-Al llegar a Pinoazul, el tren se detiene en el andén. La tripulación activa el freno seguro y
-abre las puertas con la palanca central. Lía entrega la carta; su amiga hace sonar la campana y
+Al llegar a Pinoazul, el tren se detiene en el andén. La tripulación asegura el freno y abre las
+puertas desde el control de cabina o junto a la puerta. Lía entrega la carta; su amiga hace sonar la campana y
 se enciende el primer farol local. El equipo cobra la misión y puede visitar la tienda.
 
 ### Campanario del Viento
@@ -281,7 +281,7 @@ partidas de uno a cuatro jugadores.
 
 ### Puertas y estaciones
 
-Cualquier integrante puede operar la palanca central de puertas. En una estación, el
+Cualquier integrante puede operar los controles de puertas desde cabina o junto a cada puerta. En una estación, el
 procedimiento normal es detener el tren, activar el freno seguro, abrir las puertas correctas,
 dejar bajar y subir pasajeros, cerrar y confirmar que la tripulación está lista para partir.
 
@@ -337,7 +337,7 @@ La primera versión jugable debe probar el corazón de la experiencia en una sol
 - Un interior de tren explorable y una vista panorámica.
 - Movimiento libre por los vagones mientras el tren avanza.
 - Controles de velocidad y freno, semáforos y el paso de un tren de carga.
-- La parada en Pinoazul, el freno seguro y la palanca central de puertas.
+- La parada en Pinoazul, el freno seguro y los controles de puertas.
 - Lía, la carta de Mara y la campanera de señales.
 - Una recompensa compartida y una tienda sencilla.
 
@@ -347,7 +347,7 @@ combinar varios peligros en un mismo trayecto.
 
 ## 14. Pendiente de concretar en prototipo
 
-- Nombre de la campanera y de las tripulaciones recurrentes.
+- Nombres definitivos de la campanera (Inés es provisional) y de las tripulaciones recurrentes.
 - Valores exactos de velocidad, advertencias y tolerancia de las curvas.
 - Tiempo y dificultad de cada reparación.
 - Precios del carbón, repuestos y mejoras.

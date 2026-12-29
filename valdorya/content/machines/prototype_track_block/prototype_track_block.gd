@@ -44,10 +44,42 @@ func _ready() -> void:
 	_update_signal_visuals()
 
 
+## Reports whether a specific occupant currently occupies this block.
+func has_occupant(occupant_id: StringName) -> bool:
+	return bool(_occupants.get(occupant_id, false))
+
+
+## Reports whether any occupant other than the given one occupies this block.
+func is_occupied_excluding(occupant_id: StringName) -> bool:
+	for occupant: StringName in _occupants:
+		if occupant != occupant_id and bool(_occupants[occupant]):
+			return true
+	return false
+
+
 ## Chooses red for an occupied block, yellow before an occupied block, or green otherwise.
 func update_signal_aspect(next_block_occupied: bool, play_alert: bool = true) -> void:
 	var next_aspect: SignalAspect = SignalAspect.GREEN
 	if is_occupied:
+		next_aspect = SignalAspect.RED
+	elif next_block_occupied:
+		next_aspect = SignalAspect.YELLOW
+	set_signal_aspect(next_aspect, play_alert)
+
+
+## Chooses the aspect seen by one train: its own occupancy only blocks behind its cab.
+func update_signal_aspect_for_observer(
+	observer_id: StringName,
+	own_occupancy_after_signal: bool,
+	next_block_occupied: bool,
+	play_alert: bool = true
+) -> void:
+	var block_blocks_signal: bool = (
+		is_occupied_excluding(observer_id)
+		or (own_occupancy_after_signal and has_occupant(observer_id))
+	)
+	var next_aspect: SignalAspect = SignalAspect.GREEN
+	if block_blocks_signal:
 		next_aspect = SignalAspect.RED
 	elif next_block_occupied:
 		next_aspect = SignalAspect.YELLOW

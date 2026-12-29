@@ -6,8 +6,18 @@ construyendo con **Godot 4.8**.
 
 ## Prototipo actual
 
-El proyecto incluye un vagón gris de prueba, movimiento FPS, una indicación contextual de uso y
-una palanca interactiva. Es una base técnica, no el arte final.
+El blockout jugable incluye:
+
+- Un tren recorrible entre **Puerto Bruma** y **Pinoazul** (con continuación hasta el fin de prueba),
+  con cabina transitable, palancas físicas de marcha y freno de emergencia, tablero de consola,
+  señales por bloques, tren de carga con apartadero, colisión con daño, descarrilamiento y
+  restauración desde checkpoint.
+- Un andén de blockout en Pinoazul, puertas deslizantes en ambos lados del vagón con controles
+  `IZQ`/`DER` desde cabina y paneles interiores/exteriores, pasajeros que suben y bajan, y
+  diálogos breves con opciones disponibles para cualquier rol.
+- Raíles, traviesas, balasto y franjas laterales transitables provisionales, con el tren elevado
+  sobre la vía y salto con `Espacio` para volver a bordo.
+- Menú de pausa con opción de balanceo de cámara. Las cifras, el audio y el arte son provisionales.
 
 ### Ejecutar
 
@@ -23,9 +33,24 @@ godot --path valdorya
 ### Controles del prototipo
 
 - **WASD:** moverse.
+- **Espacio:** saltar.
 - **Ratón:** mirar.
-- **E:** accionar la palanca cuando aparezca la indicación.
-- **Escape:** liberar el ratón; clic para capturarlo de nuevo.
+- **E:** interactuar (palancas de cabina, controles de puertas, habar con pasajeros y botones).
+- **Clic izquierdo + arrastrar arriba/abajo sobre la palanca de marcha:** regular la velocidad objetivo.
+- **R:** subir un escalón de velocidad desde cabina (alternativa a la palanca).
+- **F / clic en la palanca de freno:** poner o quitar el freno de emergencia (alternativa a `E`).
+- **1–9 / clic:** elegir opciones de diálogo; **Esc** cierra el diálogo o abre la pausa según el caso.
+- **Escape:** pausa; liberar/capturar el ratón según el estado.
+
+### Pruebas
+
+Las pruebas headless del prototipo están versionadas en `valdorya/tests/`:
+
+```bash
+for test in valdorya/tests/test_*.gd; do
+  timeout 180 godot --headless --fixed-fps 60 --path valdorya --script "res://tests/$(basename "$test")"
+done
+```
 
 ## Documentación
 

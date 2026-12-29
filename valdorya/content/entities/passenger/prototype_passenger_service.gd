@@ -274,6 +274,25 @@ func is_service_started() -> bool:
 	return _sequence_started
 
 
+## Reports whether every configured boarding/alighting transfer has completed.
+func is_service_complete() -> bool:
+	if not _sequence_started:
+		return false
+	for passenger: PrototypePassenger in _passengers:
+		match passenger.state:
+			PrototypePassenger.State.WAITING_ON_PLATFORM:
+				if passenger.boards_at_station:
+					return false
+			PrototypePassenger.State.ON_BOARD:
+				if passenger.alights_at_station:
+					return false
+			PrototypePassenger.State.BOARDING, PrototypePassenger.State.ALIGHTING:
+				return false
+			PrototypePassenger.State.ON_PLATFORM:
+				pass
+	return true
+
+
 ## Reports whether any passenger is currently crossing between platform and wagon.
 func is_transfer_in_progress() -> bool:
 	for passenger: PrototypePassenger in _passengers:

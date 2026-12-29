@@ -208,7 +208,6 @@ func _update_block_occupancy(play_alerts: bool = true) -> void:
 				OCCUPANT_ID
 			)
 
-	_update_signal_aspects(_track_blocks, play_alerts)
 	_update_signal_aspects(_siding_track_blocks, play_alerts)
 
 
@@ -266,7 +265,6 @@ func _clear_route(emit_cleared_signal: bool = true) -> void:
 		track_block.set_occupant_present(OCCUPANT_ID, false)
 	for track_block: PrototypeTrackBlock in _siding_track_blocks:
 		track_block.set_occupant_present(OCCUPANT_ID, false)
-	_update_signal_aspects(_track_blocks, false)
 	_update_signal_aspects(_siding_track_blocks, false)
 	if is_instance_valid(route_motion):
 		route_motion.release_freight_collision_wait()

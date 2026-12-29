@@ -22,6 +22,7 @@ const STATION_APPROACH_MARGIN: float = 0.1
 const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
 const TRAIN_FRONT_EXTENT: float = 24.0
 const TRAIN_REAR_EXTENT: float = 8.0
+const CAB_ROUTE_OFFSET: float = 12.0
 const OCCUPANT_ID: StringName = &"player_train"
 const FREIGHT_COLLISION_DAMAGE: float = 65.0
 const DERAILMENT_DAMAGE: float = 45.0
@@ -223,13 +224,23 @@ func _update_track_block_occupancy(play_alerts: bool = true) -> void:
 			OCCUPANT_ID
 		)
 
+	var cab_route_distance: float = _route_distance_travelled + CAB_ROUTE_OFFSET
 	for block_index: int in range(_track_blocks.size()):
+		var block: PrototypeTrackBlock = _track_blocks[block_index]
 		var next_block_occupied: bool = false
 		if block_index + 1 < _track_blocks.size():
-			next_block_occupied = _track_blocks[block_index + 1].is_occupied
-		_track_blocks[block_index].update_signal_aspect(
+			next_block_occupied = _track_blocks[block_index + 1].is_occupied_excluding(
+				OCCUPANT_ID
+			)
+		var own_occupancy_after_signal: bool = (
+			cab_route_distance > block.start_route_distance + 0.25
+		)
+		var signal_ahead: bool = block.start_route_distance > cab_route_distance + 0.25
+		block.update_signal_aspect_for_observer(
+			OCCUPANT_ID,
+			own_occupancy_after_signal,
 			next_block_occupied,
-			play_alerts
+			play_alerts and signal_ahead
 		)
 
 
@@ -441,7 +452,9 @@ func _update_control_panel() -> void:
 		damage_status = "\n" + damageable_component.get_status_text()
 
 	var train_state: String = "MANTENIENDO"
-	if is_zero_approx(travel_speed) and is_zero_approx(_target_speed):
+	if _emergency_brake_engaged:
+		train_state = "FRENO EMERG."
+	elif is_zero_approx(travel_speed) and is_zero_approx(_target_speed):
 		train_state = "PARADO"
 	elif _target_speed > travel_speed:
 		train_state = "ACELERANDO"

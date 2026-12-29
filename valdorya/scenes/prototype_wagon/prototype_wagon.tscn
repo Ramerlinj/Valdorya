@@ -225,10 +225,10 @@ metallic = 0.65
 roughness = 0.56
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_platform_slab"]
-size = Vector3(4.7, 0.24, 28)
+size = Vector3(4.7, 0.55, 28)
 
 [sub_resource type="BoxMesh" id="BoxMesh_platform_slab"]
-size = Vector3(4.7, 0.24, 28)
+size = Vector3(4.7, 0.55, 28)
 
 [sub_resource type="BoxMesh" id="BoxMesh_platform_edge"]
 size = Vector3(0.24, 0.012, 28)
@@ -623,14 +623,13 @@ mesh = SubResource("BoxMesh_control_panel")
 material_override = SubResource("Material_control_panel")
 
 [node name="ControlPanelDisplay" type="Label3D" parent="WagonBody/WagonMeshes"]
-position = Vector3(0, 1.62, -14.44)
-billboard = 1
+position = Vector3(0, 1.62, -14.4)
 text = "ACTUAL: 1.2 m/s\nOBJETIVO: 1.2 m/s\nESTADO: MANTENIENDO\nHACIA Pinoazul"
 modulate = Color(0.55, 1, 0.72, 1)
-outline_size = 5
+outline_size = 4
 outline_modulate = Color(0.01, 0.025, 0.03, 1)
-font_size = 24
-pixel_size = 0.004
+font_size = 20
+pixel_size = 0.0035
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -691,8 +690,9 @@ shadow_enabled = false
 position = Vector3(0, 0, 2.2)
 train_motion = NodePath("../WagonBody")
 
-[node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion")]
+[node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion", "passenger_service")]
 train_motion = NodePath("..")
+passenger_service = NodePath("../../StationPassengers")
 
 [node name="CabThrottleLever" parent="WagonBody" instance=ExtResource("10_cab_lever") node_paths=PackedStringArray("train_motion")]
 position = Vector3(-0.62, 1.2, -14.12)
@@ -718,67 +718,67 @@ doors = NodePath("../TrainDoors")
 position = Vector3(0, -0.55, 0)
 
 [node name="LeftMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, -8)
+position = Vector3(-3.55, 1.3, -8)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="LeftMarker02" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, -4)
+position = Vector3(-3.55, 1.3, -4)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="LeftMarker03" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, 0)
+position = Vector3(-3.55, 1.3, 0)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="LeftMarker04" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, 4)
+position = Vector3(-3.55, 1.3, 4)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="LeftMarker05" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, 8)
+position = Vector3(-3.55, 1.3, 8)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="LeftMarker06" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(-3.2, 1.3, 12)
+position = Vector3(-3.55, 1.3, 12)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, -8)
+position = Vector3(3.55, 1.3, -8)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker02" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, -4)
+position = Vector3(3.55, 1.3, -4)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker03" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, 0)
+position = Vector3(3.55, 1.3, 0)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker04" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, 4)
+position = Vector3(3.55, 1.3, 4)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker05" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, 8)
+position = Vector3(3.55, 1.3, 8)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="RightMarker06" type="MeshInstance3D" parent="TracksideMarkers"]
-position = Vector3(3.2, 1.3, 12)
+position = Vector3(3.55, 1.3, 12)
 mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="SpeedLimitSign" type="Node3D" parent="."]
-position = Vector3(-3.2, -0.55, -260)
+position = Vector3(-3.55, -0.55, -260)
 
 [node name="Post" type="MeshInstance3D" parent="SpeedLimitSign"]
 position = Vector3(0, 1.2, 0)
@@ -818,49 +818,49 @@ script = ExtResource("12_track_corridor")
 [node name="TrackBlocks" type="Node3D" parent="."]
 
 [node name="Block01_PuertoBruma" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, 0)
+position = Vector3(3, -0.55, 0)
 start_route_distance = 0.0
 end_route_distance = 100.0
 
 [node name="Block02" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -100)
+position = Vector3(3, -0.55, -100)
 start_route_distance = 100.0
 end_route_distance = 200.0
 
 [node name="Block03" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -200)
+position = Vector3(3, -0.55, -200)
 start_route_distance = 200.0
 end_route_distance = 300.0
 
 [node name="Block04" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -300)
+position = Vector3(3, -0.55, -300)
 start_route_distance = 300.0
 end_route_distance = 400.0
 
 [node name="Block05" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -400)
+position = Vector3(3, -0.55, -400)
 start_route_distance = 400.0
 end_route_distance = 500.0
 
 [node name="Block06_Pinoazul" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -500)
+position = Vector3(3, -0.55, -500)
 start_route_distance = 500.0
 end_route_distance = 600.0
 
 [node name="Block07_PinoazulExit" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -600)
+position = Vector3(3, -0.55, -600)
 start_route_distance = 600.0
 end_route_distance = 700.0
 
 [node name="Block08_TestEnd" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-position = Vector3(3, 0, -700)
+position = Vector3(3, -0.55, -700)
 start_route_distance = 700.0
 end_route_distance = 800.0
 
 [node name="Block09_Clearance" parent="TrackBlocks" instance=ExtResource("4_track_block")]
 visible = false
 aspect_audio_player = null
-position = Vector3(3, 0, -800)
+position = Vector3(3, -0.55, -800)
 start_route_distance = 800.0
 end_route_distance = 824.0
 
@@ -886,13 +886,13 @@ material_override = SubResource("Material_passing_siding_rail")
 
 [node name="PassingBlock01" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
 aspect_audio_player = null
-position = Vector3(8, 0, -475)
+position = Vector3(8, -0.65, -475)
 start_route_distance = 400.0
 end_route_distance = 550.0
 
 [node name="PassingBlock02" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
 aspect_audio_player = null
-position = Vector3(8, 0, -625)
+position = Vector3(8, -0.65, -625)
 start_route_distance = 550.0
 end_route_distance = 700.0
 
@@ -916,7 +916,7 @@ player = NodePath("../Player")
 position = Vector3(0, 0, -600)
 
 [node name="PlatformSlab" type="MeshInstance3D" parent="StationPlatform"]
-position = Vector3(-4.15, -0.12, 0)
+position = Vector3(-4.15, -0.275, 0)
 mesh = SubResource("BoxMesh_platform_slab")
 material_override = SubResource("Material_platform_slab")
 
@@ -928,7 +928,7 @@ material_override = SubResource("Material_platform_edge")
 [node name="PlatformCollision" type="StaticBody3D" parent="StationPlatform"]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StationPlatform/PlatformCollision"]
-position = Vector3(-4.15, -0.12, 0)
+position = Vector3(-4.15, -0.275, 0)
 shape = SubResource("BoxShape3D_platform_slab")
 
 [node name="SignPost" type="MeshInstance3D" parent="StationPlatform"]

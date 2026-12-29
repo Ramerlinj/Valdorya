@@ -79,7 +79,7 @@ Completar un viaje corto de **Puerto Bruma a Pinoazul**:
 2. Salir y aprender a regular velocidad y freno.
 3. Respetar un semáforo y ceder el paso a un tren de carga.
 4. Recorrer los vagones en primera persona y observar el paisaje.
-5. Detenerse en Pinoazul, asegurar el tren y accionar la palanca central de puertas.
+5. Detenerse en Pinoazul, asegurar el tren y operar el control de puertas.
 6. Entregar la carta de Mara a la campanera, reactivar el farol y cobrar una recompensa
    compartida.
 7. Comprar una mejora sencilla en la tienda de la estación.
@@ -209,13 +209,13 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 blockout de locomotora. Incluye una abertura con colisión en el tabique, piso y paredes de cabina,
 parabrisas, consola y una silueta exterior sencilla con ruedas. Se validó la escena y una prueba de
 movimiento confirma que el jugador cruza en ambos sentidos mientras el tren avanza, permanece sobre
-el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. R aumenta la velocidad
-objetivo en pasos de 0,6 m/s (hasta 6 m/s) y F solicita un freno de servicio gradual; ambos controles
-solo responden cerca de la consola y el HUD muestra la velocidad actual. Se comprobó el control
+el piso y que el cuerpo de colisión auxiliar termina alineado tras la prueba. Las palancas físicas de cabina permiten regular la marcha (arrastre continuo o pasos de 0,6 m/s,
+hasta 6 m/s) y un freno de emergencia enclavado; R y F siguen como alternativas de teclado y el
+HUD muestra la velocidad actual. Se comprobó el control
 contextual, la aceleración/frenada, el límite de velocidad y la actualización del HUD. La consola
 ahora incorpora una pantalla diegética que muestra velocidad actual y objetivo, estado de marcha y
 ruta o estación; el HUD conserva la lectura alternativa. Se verificó la actualización del tablero al
-acelerar, frenar y detenerse. Los controles siguen siendo de teclado, no palancas físicas. El tren
+acelerar, frenar y detenerse. Los controles de cabina combinan palancas físicas interactuables con atajos de teclado. El tren
 sigue puntos de ruta en un tramo recto de prueba Puerto Bruma–Pinoazul; adapta la velocidad objetivo
 para frenar antes de la estación y confirma la parada en HUD y consola. Pinoazul es ahora una parada
 intermedia a 600 m: desde la cabina se puede reanudar el viaje por una continuación recta de blockout
@@ -234,11 +234,13 @@ arrastre de plataforma de ese paso; así el jugador termina en el punto seguro s
 comprobado con el descarrilamiento real de la escena. El descarrilamiento se activa tras 1,5 s por
 encima de 1,8 veces el límite real dentro de la zona, aplica daño una sola vez, inmoviliza el tren y
 solicita esa recuperación tras una pausa breve que se congela si el juego está en pausa. Durante ese
-aviso la cabina indica que el tren está descarrilado y bloquea marcha y freno. Sus umbrales y daño son
+aviso la cabina indica que el tren está descarrilado y bloquea la marcha y el enclavamiento del
+freno de emergencia (solo permite liberarlo si ya estaba aplicado). Sus umbrales y daño son
 provisionales y pasan pruebas headless de zona, persistencia, activación única, pausa y restauración
 automática.
-La ocupación determina el aspecto de cada señal: rojo si su bloque está ocupado, amarillo si el
-siguiente bloque está ocupado y verde si ambos están libres. Los aspectos visibles usan formas
+La ocupación determina el aspecto de cada señal: rojo si su bloque está ocupado por otro tren o por
+el propio tren una vez pasada la cabina, amarillo si el siguiente bloque está ocupado y verde si
+ambos están libres; los avisos sonoros solo se disparan para señales por delante de la cabina. Los aspectos visibles usan formas
 geométricas distinguibles; en la vía principal, los cambios a rojo/amarillo reproducen un aviso
 espacial breve, con alcance configurado provisionalmente a 160 m para el espaciado de prueba. Los dos
 WAV son mono a 22,05 kHz con pico medido de −15,4 dBFS y el reproductor 3D está a 0 dB con unidad de
@@ -292,9 +294,9 @@ salida esté bloqueada, el tren descarrilado o espere al carguero.
 También hay un corredor provisional `TrackCorridor` con balasto, dos raíles, traviesas y franjas
 laterales transitables de 1,9 m a ambos lados de la vía, situadas 0,55 m por debajo del piso del
 vagón para que el tren quede elevado sobre la vía y los raíles no se vean dentro del tren; la franja
-izquierda deja el hueco del andén de Pinoazul para no solaparlo. Los marcadores de vía, el letrero
-de velocidad, el apartadero y el tren de carga se bajaron en la misma medida para mantener la
-alineación. Todo el corredor es blockout simple hasta el hito de mundo/arte.
+izquierda deja el hueco del andén de Pinoazul para no solaparlo. Las señales de vía, los marcadores, el letrero de velocidad, el apartadero y el tren de carga se
+bajaron en la misma medida para mantener la alineación, y la losa del andén se prolongó hasta el
+nivel del suelo lateral. Todo el corredor es blockout simple hasta el hito de mundo/arte.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
 seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda
@@ -348,8 +350,10 @@ hueco practicable (puertas abiertas al menos al 50%), y los traslados recorren l
 el umbral y el interior con retardo escalonado, balanceo de caminata y seguimiento del vagón. Si las
 puertas se cierran a mitad de un traslado, el pasajero vuelve a su lado de origen por debajo del 50%
 de progreso o completa el cruce por encima de ese umbral; la restauración de checkpoint reinicia
-estados, posiciones y contadores. La prueba `test_station_passengers.gd` cubre viaje, apertura,
-interrupción, reapertura, embarque/desembarque, salida y checkpoint; capturas de control en
+estados, posiciones y contadores. Las pruebas `valdorya/tests/test_station_doors_passengers_smoke.gd`
+y `valdorya/tests/test_station_passenger_gating.gd` cubren viaje, apertura, interrupción,
+reapertura, embarque/desembarque, salida, checkpoint y espera a pasajeros antes de confirmar;
+capturas de control en
 `/tmp/opencode/station_passengers_waiting.png`, `/tmp/opencode/station_passengers_boarding.png` y
 `/tmp/opencode/station_passengers_interior.png`. Los pasajeros aún no tienen colisión entre sí y
 el diálogo se añadió en el incremento siguiente; la calibración auditiva manual sigue pendiente.
@@ -366,7 +370,7 @@ hablante no comprueba rol ni tipo de controlador: cualquier nodo con `open_dialo
 conversar, y el jugador expone ese método para toda la tripulación. Mientras hay diálogo se
 bloquean movimiento, mirada y controles del tren, se libera el ratón y Esc no abre la pausa; al
 cerrarla se recupera el control y la restauración de checkpoint cierra cualquier diálogo activo.
-La prueba `test_dialogue_interaction.gd` cubre el catálogo, los hablantes, la interacción por
+La prueba `valdorya/tests/test_dialogue_interaction.gd` cubre el catálogo, los hablantes, la interacción por
 rayo, un interactor genérico sin rol, opciones, teclado, bloqueo de controles, pausa y checkpoint;
 capturas de control en `/tmp/opencode/dialogue_prompt.png`,
 `/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`. Lía, la campanera y
@@ -381,8 +385,8 @@ se reactiva al cerrar. Se conserva la secuencia de estación abrir → cerrar �
 futuro, pero ya no está colocado en el vagón. El panel de diálogo se rediseñó siguiendo la skill
 `game-ui-ux`: caja inferior compacta que se ajusta al contenido (560 px de ancho, 223 px de alto
 con tres opciones y 157 px con una), tipografía y márgenes reducidos, foco visible, navegación
-circular entre opciones y sin cubrir la pantalla. Pruebas `test_door_control.gd` y
-`test_dialogue_interaction.gd`; capturas de control en `/tmp/opencode/door_control_closed.png`,
+circular entre opciones y sin cubrir la pantalla. Pruebas `valdorya/tests/test_door_control.gd` y
+`valdorya/tests/test_dialogue_interaction.gd`; capturas de control en `/tmp/opencode/door_control_closed.png`,
 `/tmp/opencode/door_control_open.png`, `/tmp/opencode/dialogue_prompt.png`,
 `/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`.
 
@@ -393,7 +397,10 @@ confirman la salida del lado elegido; junto a cada puerta se mantiene el panel i
 la interacción `E` sobre la puerta cerrada. En Pinoazul el andén y el servicio de pasajeros usan el
 lado izquierdo: abrir el lado derecho no libera el interbloqueo de salida hasta completar la
 secuencia izquierda abrir → cerrar → confirmar; el lado derecho puede abrirse o cerrarse en
-cualquier momento. La prueba `test_cab_controls_and_corridor.gd` cubre la palanca de marcha por
+cualquier momento; la confirmación de salida espera a que el servicio de pasajeros esté completo
+y, si quedan transferencias pendientes, el control reabre las puertas en lugar de confirmar. El
+tablero de cabina muestra `FRENO EMERG.` cuando el freno de emergencia está aplicado. La prueba
+`valdorya/tests/test_cab_controls_and_corridor.gd` cubre la palanca de marcha por
 rayo, `E` y clic-arrastre vertical, el freno de emergencia enclavado en marcha y parado, el bloqueo
 por estación, los interruptores de puertas por lado, el panel y la puerta derechos, la secuencia de
 estación, el corredor rebajado y el salto; capturas de control en
