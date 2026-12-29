@@ -36,9 +36,11 @@ const CHECKPOINT_PLAYER_LOCAL_OFFSET: Vector3 = Vector3(0.0, 0.0, 2.2)
 @export var damage_status_label: Label
 @export var speed_advisory_label: Label
 @export var pause_menu: PrototypePauseMenu
+@export var dialogue_panel: PrototypeDialoguePanel
 @export var train_motion: PrototypeTrainMotion
 
 var _camera_pitch: float = 0.0
+var _dialogue_open: bool = false
 var _current_interactable: Interactable = null
 var _head_rest_position: Vector3 = Vector3.ZERO
 var _head_rest_roll: float = 0.0
@@ -61,9 +63,10 @@ func _ready() -> void:
 		or not is_instance_valid(damage_status_label)
 		or not is_instance_valid(speed_advisory_label)
 		or not is_instance_valid(pause_menu)
+		or not is_instance_valid(dialogue_panel)
 	):
 		push_error(
-			"PrototypePlayer requires Head, interaction references, HUD labels, and PauseMenu."
+			"PrototypePlayer requires Head, interaction references, HUD labels, PauseMenu, and DialoguePanel."
 		)
 		set_process(false)
 		set_physics_process(false)
@@ -77,6 +80,7 @@ func _ready() -> void:
 	_interaction_tool_rest_position = interaction_tool.position
 	interaction_prompt.text = ""
 	pause_menu.sway_enabled_changed.connect(_on_sway_enabled_changed)
+	dialogue_panel.dialogue_closed.connect(_on_dialogue_closed)
 	train_sway_enabled = pause_menu.is_sway_enabled()
 	_head_rest_position = head.position
 	_head_rest_roll = head.rotation.z
@@ -105,6 +109,10 @@ func _process(delta: float) -> void:
 
 func _update_interaction_target() -> void:
 	interaction_ray.force_raycast_update()
+	if _dialogue_open:
+		_current_interactable = null
+		interaction_prompt.text = ""
+		return
 	_current_interactable = null
 	if (
 		is_instance_valid(train_motion)
@@ -155,6 +163,7 @@ func move_to_checkpoint_spawn(_station_name: String) -> void:
 	if not is_instance_valid(train_motion):
 		return
 
+	close_dialogue()
 	global_position = train_motion.to_global(CHECKPOINT_PLAYER_LOCAL_OFFSET)
 	velocity = Vector3.ZERO
 	if not _checkpoint_platform_carry_suppressed:
@@ -335,12 +344,14 @@ func _hide_interaction_tool() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var input_vector: Vector2 = Input.get_vector(
-		&"move_left",
-		&"move_right",
-		&"move_forward",
-		&"move_backward"
-	)
+	var input_vector: Vector2 = Vector2.ZERO
+	if not _dialogue_open:
+		input_vector = Input.get_vector(
+			&"move_left",
+			&"move_right",
+			&"move_forward",
+			&"move_backward"
+		)
 	var move_direction: Vector3 = global_basis * Vector3(input_vector.x, 0.0, input_vector.y)
 	move_direction.y = 0.0
 	move_direction = move_direction.normalized()
@@ -361,6 +372,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _dialogue_open:
+		return
 	if event is InputEventMouseButton:
 		var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_button.button_index == MOUSE_BUTTON_LEFT and mouse_button.pressed:
@@ -413,3 +426,35 @@ func _interact_with_target() -> void:
 
 	_play_interaction_tool_feedback()
 	_current_interactable.interact(self)
+
+
+## Opens a dialogue graph from any crew controller; no role restriction applies.
+func open_dialogue(dialogue: PrototypeDialogue) -> bool:
+	if _dialogue_open or not is_instance_valid(dialogue_panel):
+		return false
+	if not dialogue_panel.open_dialogue(dialogue):
+		return false
+	_dialogue_open = true
+	velocity = Vector3.ZERO
+	_current_interactable = null
+	interaction_prompt.text = ""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return true
+
+
+## Closes the active dialogue, if any.
+func close_dialogue() -> void:
+	if is_instance_valid(dialogue_panel) and dialogue_panel.is_open():
+		dialogue_panel.close_dialogue()
+
+
+## Reports whether dialogue mode is currently blocking movement and look.
+func is_dialogue_open() -> bool:
+	return _dialogue_open
+
+
+func _on_dialogue_closed(_dialogue_id: StringName) -> void:
+	_dialogue_open = false
+	if is_instance_valid(pause_menu) and pause_menu.visible:
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

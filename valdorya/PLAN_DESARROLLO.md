@@ -289,7 +289,7 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 - [x] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
   papeles, sin expulsar a pasajeros o jugadores.
 - [x] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
-- [ ] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
+- [x] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
 - [ ] Crear a Lía, aprendiz de correo, y la entrega recurrente.
 - [ ] Crear a la campanera de Pinoazul como vieja amiga de Mara.
 - [ ] Añadir respuesta de la campana y reactivación del primer farol.
@@ -329,8 +329,26 @@ de progreso o completa el cruce por encima de ese umbral; la restauración de ch
 estados, posiciones y contadores. La prueba `test_station_passengers.gd` cubre viaje, apertura,
 interrupción, reapertura, embarque/desembarque, salida y checkpoint; capturas de control en
 `/tmp/opencode/station_passengers_waiting.png`, `/tmp/opencode/station_passengers_boarding.png` y
-`/tmp/opencode/station_passengers_interior.png`. Los pasajeros aún no tienen colisión entre sí ni
-diálogo, y la calibración auditiva manual sigue pendiente.
+`/tmp/opencode/station_passengers_interior.png`. Los pasajeros aún no tienen colisión entre sí y
+el diálogo se añadió en el incremento siguiente; la calibración auditiva manual sigue pendiente.
+
+**Progreso (tercer incremento):** cada pasajero incorpora un `PrototypeDialogueSpeaker`
+(`Interactable` en la capa 2, detectado por el rayo de interacción) y los tres tienen una
+conversación breve definida en `PrototypeDialogueCatalog`: Nora, Elena y Tomás abren con una
+línea y dos o tres opciones, algunas ramifican a una respuesta concreta y otras despiden
+directamente. El grafo (`PrototypeDialogue`/`PrototypeDialogueLine`/`PrototypeDialogueOption`)
+emite `option_selected` con id de diálogo, línea, opción y acción para enlazar más adelante
+encargos o la entrega de Lía. El panel inferior (`PrototypeDialoguePanel`) muestra hablante,
+texto y opciones numeradas; se elige con ratón, teclas 1–9, foco/Intro o se cierra con Esc. El
+hablante no comprueba rol ni tipo de controlador: cualquier nodo con `open_dialogue` puede
+conversar, y el jugador expone ese método para toda la tripulación. Mientras hay diálogo se
+bloquean movimiento, mirada y controles del tren, se libera el ratón y Esc no abre la pausa; al
+cerrarla se recupera el control y la restauración de checkpoint cierra cualquier diálogo activo.
+La prueba `test_dialogue_interaction.gd` cubre el catálogo, los hablantes, la interacción por
+rayo, un interactor genérico sin rol, opciones, teclado, bloqueo de controles, pausa y checkpoint;
+capturas de control en `/tmp/opencode/dialogue_prompt.png`,
+`/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`. Lía, la campanera y
+el farol quedan pendientes.
 
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
 con Lía y termina la primera entrega.

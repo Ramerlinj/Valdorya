@@ -13,6 +13,7 @@ enum State {
 }
 
 @export var display_name: String = "Pasajero"
+@export var dialogue_id: StringName = &""
 @export var body_color: Color = Color(0.35, 0.48, 0.56, 1.0)
 @export var starts_on_board: bool = false
 @export var boards_at_station: bool = true
@@ -30,6 +31,16 @@ var _visual_root: Node3D = null
 
 func _ready() -> void:
 	_build_visual()
+	_configure_dialogue_speaker()
+
+
+func _configure_dialogue_speaker() -> void:
+	var speaker: PrototypeDialogueSpeaker = (
+		get_node_or_null("DialogueSpeaker") as PrototypeDialogueSpeaker
+	)
+	if speaker == null:
+		return
+	speaker.configure(dialogue_id, display_name)
 
 
 func _build_visual() -> void:

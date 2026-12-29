@@ -1,6 +1,20 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://content/entities/passenger/prototype_passenger.gd" id="1_passenger_script"]
+[ext_resource type="Script" path="res://content/entities/dialogue/prototype_dialogue_speaker.gd" id="2_speaker_script"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_speaker"]
+radius = 0.34
+height = 1.75
 
 [node name="PrototypePassenger" type="Node3D"]
 script = ExtResource("1_passenger_script")
+
+[node name="DialogueSpeaker" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_speaker_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DialogueSpeaker"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_speaker")

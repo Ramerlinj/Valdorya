@@ -13,6 +13,7 @@ const PANEL_MAX_WIDTH: float = 520.0
 const PANEL_MIN_WIDTH: float = 360.0
 const PANEL_WIDTH_RATIO: float = 0.55
 const PANEL_HORIZONTAL_MARGIN: float = 24.0
+const MODAL_DIALOGUE_GROUP: StringName = &"prototype_modal_dialogue"
 
 signal sway_enabled_changed(enabled: bool)
 
@@ -90,6 +91,8 @@ func close_menu() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"pause_menu") or event.is_echo():
+		return
+	if not get_tree().get_nodes_in_group(MODAL_DIALOGUE_GROUP).is_empty():
 		return
 
 	get_viewport().set_input_as_handled()

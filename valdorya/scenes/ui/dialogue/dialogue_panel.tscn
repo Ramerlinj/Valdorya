@@ -1,0 +1,87 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/dialogue/dialogue_panel.gd" id="1_dialogue"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_DialoguePanel"]
+bg_color = Color(0.055, 0.07, 0.085, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.7, 0.74, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="DialoguePanel" type="Control" node_paths=PackedStringArray("panel_container", "speaker_label", "line_label", "options_container", "hint_label")]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_dialogue")
+panel_container = NodePath("DialogueBox")
+speaker_label = NodePath("DialogueBox/ContentMargin/Content/SpeakerLabel")
+line_label = NodePath("DialogueBox/ContentMargin/Content/LineLabel")
+options_container = NodePath("DialogueBox/ContentMargin/Content/OptionsContainer")
+hint_label = NodePath("DialogueBox/ContentMargin/Content/HintLabel")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.03, 0.38)
+
+[node name="DialogueBox" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -348.0
+offset_right = 400.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_DialoguePanel")
+
+[node name="ContentMargin" type="MarginContainer" parent="DialogueBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="DialogueBox/ContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerLabel" type="Label" parent="DialogueBox/ContentMargin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.5, 1)
+theme_override_font_sizes/font_size = 22
+text = "Pasajero"
+
+[node name="LineLabel" type="Label" parent="DialogueBox/ContentMargin/Content"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.95, 0.97, 1)
+theme_override_font_sizes/font_size = 18
+text = "…"
+autowrap_mode = 3
+
+[node name="OptionsContainer" type="VBoxContainer" parent="DialogueBox/ContentMargin/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HintLabel" type="Label" parent="DialogueBox/ContentMargin/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Elige con 1–3 o el ratón · Esc cerrar"

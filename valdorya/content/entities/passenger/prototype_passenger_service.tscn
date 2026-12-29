@@ -9,6 +9,7 @@ station_name = "Pinoazul"
 
 [node name="Nora" parent="." instance=ExtResource("2_passenger")]
 display_name = "Nora"
+dialogue_id = &"nora"
 body_color = Color(0.52, 0.27, 0.24, 1)
 starts_on_board = true
 alights_at_station = true
@@ -18,6 +19,7 @@ alight_delay = 0.0
 
 [node name="Elena" parent="." instance=ExtResource("2_passenger")]
 display_name = "Elena"
+dialogue_id = &"elena"
 body_color = Color(0.24, 0.42, 0.52, 1)
 boards_at_station = true
 platform_spot = Vector3(-3.7, 0, 0.2)
@@ -26,6 +28,7 @@ board_delay = 0.9
 
 [node name="Tomas" parent="." instance=ExtResource("2_passenger")]
 display_name = "Tomás"
+dialogue_id = &"tomas"
 body_color = Color(0.3, 0.46, 0.3, 1)
 boards_at_station = true
 platform_spot = Vector3(-4.4, 0, 2.1)

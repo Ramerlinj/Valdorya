@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3 uid="uid://dw8xxtch6ywji"]
+[gd_scene load_steps=11 format=3 uid="uid://dw8xxtch6ywji"]
 
 [ext_resource type="Script" uid="uid://dlij1q4vpjkyf" path="res://content/entities/player/player.gd" id="1_player_script"]
 [ext_resource type="PackedScene" uid="uid://bemhu7cvbibi0" path="res://scenes/ui/pause_menu/pause_menu.tscn" id="2_pause_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue/dialogue_panel.tscn" id="3_dialogue_panel"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.32
@@ -36,7 +37,7 @@ shading_mode = 0
 metallic = 0.55
 roughness = 0.38
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "pause_menu")]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "pause_menu", "dialogue_panel")]
 script = ExtResource("1_player_script")
 head = NodePath("Head")
 interaction_ray = NodePath("Head/Camera3D/InteractionRay")
@@ -47,6 +48,7 @@ route_status_label = NodePath("HUD/RouteStatusLabel")
 damage_status_label = NodePath("HUD/TrainDamageLabel")
 speed_advisory_label = NodePath("HUD/SpeedAdvisoryLabel")
 pause_menu = NodePath("HUD/PauseMenu")
+dialogue_panel = NodePath("HUD/DialoguePanel")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
@@ -63,7 +65,7 @@ near = 0.05
 [node name="InteractionRay" type="RayCast3D" parent="Head/Camera3D"]
 enabled = true
 exclude_parent = true
-collision_mask = 1
+collision_mask = 3
 target_position = Vector3(0, 0, -3.5)
 
 [node name="InteractionTool" type="Node3D" parent="Head/Camera3D"]
@@ -207,3 +209,5 @@ horizontal_alignment = 2
 text = ""
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("2_pause_menu")]
+
+[node name="DialoguePanel" parent="HUD" instance=ExtResource("3_dialogue_panel")]
