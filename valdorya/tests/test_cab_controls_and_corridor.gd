@@ -147,11 +147,23 @@ func _run() -> void:
 			]
 		)
 		return
-	if not is_equal_approx(train.get_target_speed(), 1.2):
-		_fail("Initial target speed should remain 1.2 m/s, got %.2f." % train.get_target_speed())
+	var initial_target_speed: float = train.get_target_speed()
+	if not is_equal_approx(initial_target_speed, train.travel_speed):
+		_fail(
+			"Initial target speed should match the 15 km/h cruise, got %.2f m/s."
+			% initial_target_speed
+		)
 		return
+	var initial_ratio: float = train.travel_speed / PrototypeTrainMotion.MAX_TRAVEL_SPEED
+	var expected_initial_angle: float = deg_to_rad(
+		lerpf(
+			PrototypeCabLever.THROTTLE_REST_ANGLE,
+			PrototypeCabLever.THROTTLE_FULL_ANGLE,
+			initial_ratio
+		)
+	)
 	if (
-		not is_equal_approx(throttle.handle_pivot.rotation.x, deg_to_rad(21.0))
+		not is_equal_approx(throttle.handle_pivot.rotation.x, expected_initial_angle)
 		or not is_equal_approx(brake.handle_pivot.rotation.x, deg_to_rad(-20.0))
 	):
 		_fail("Levers did not initialize at their rest/notch poses.")
@@ -178,15 +190,25 @@ func _run() -> void:
 	if player.interaction_prompt.text != "[E] Aumentar velocidad · clic y arrastra":
 		_fail("Unexpected throttle prompt before use: '%s'." % player.interaction_prompt.text)
 		return
-	if not is_equal_approx(train.get_target_speed(), 1.8):
-		_fail("E on the throttle lever did not raise target speed to 1.8 m/s.")
+	var target_after_notch: float = initial_target_speed + PrototypeTrainMotion.THROTTLE_STEP
+	if not is_equal_approx(train.get_target_speed(), target_after_notch):
+		_fail(
+			"E on the throttle lever did not raise target speed by 5 km/h: %.2f vs %.2f."
+			% [train.get_target_speed(), target_after_notch]
+		)
 		return
-	if not throttle.status_label.text.contains("1.8") or not throttle._indicator_material.albedo_color.is_equal_approx(PrototypeCabLever.ACTIVE_GREEN):
+	var notch_kmh_text: String = str(roundi(target_after_notch * 3.6))
+	if (
+		not throttle.status_label.text.contains(notch_kmh_text)
+		or not throttle._indicator_material.albedo_color.is_equal_approx(
+			PrototypeCabLever.ACTIVE_GREEN
+		)
+	):
 		_fail("Throttle lever label or indicator did not update after increasing speed.")
 		return
 	for frame: int in range(90):
 		await process_frame
-	if throttle.handle_pivot.rotation.x >= deg_to_rad(20.0):
+	if throttle.handle_pivot.rotation.x >= deg_to_rad(5.0):
 		_fail("Throttle lever handle did not move forward when the notch increased.")
 		return
 
@@ -200,22 +222,32 @@ func _run() -> void:
 		_fail("Drag prompt was not shown while holding the throttle lever: '%s'." % player.interaction_prompt.text)
 		return
 	var yaw_before_drag: float = player.rotation.y
+	var drag_step_up: float = 50.0 * PrototypeCabLever.DRAG_SPEED_PER_PIXEL
 	var drag_motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	drag_motion.relative = Vector2(0.0, -50.0)
 	player._unhandled_input(drag_motion)
 	if (
-		not is_equal_approx(train.get_target_speed(), 2.8)
+		not is_equal_approx(train.get_target_speed(), target_after_notch + drag_step_up)
 		or not is_equal_approx(player.rotation.y, yaw_before_drag)
 	):
 		_fail(
-			"Dragging up did not raise target speed to 2.8 m/s without turning the camera: target=%.2f yaw=%.3f/%.3f."
-			% [train.get_target_speed(), player.rotation.y, yaw_before_drag]
+			"Dragging up did not raise target speed by 50 px without turning the camera: target=%.2f expected=%.2f yaw=%.3f/%.3f."
+			% [
+				train.get_target_speed(),
+				target_after_notch + drag_step_up,
+				player.rotation.y,
+				yaw_before_drag,
+			]
 		)
 		return
 	drag_motion.relative = Vector2(0.0, 100.0)
 	player._unhandled_input(drag_motion)
-	if not is_equal_approx(train.get_target_speed(), 0.8):
-		_fail("Dragging down did not reduce target speed to 0.8 m/s: %.2f." % train.get_target_speed())
+	var expected_after_down: float = target_after_notch + drag_step_up - 100.0 * PrototypeCabLever.DRAG_SPEED_PER_PIXEL
+	if not is_equal_approx(train.get_target_speed(), expected_after_down):
+		_fail(
+			"Dragging down did not reduce target speed as expected: %.2f vs %.2f."
+			% [train.get_target_speed(), expected_after_down]
+		)
 		return
 	var release_event: InputEventMouseButton = InputEventMouseButton.new()
 	release_event.button_index = MOUSE_BUTTON_LEFT
@@ -292,12 +324,16 @@ func _run() -> void:
 	if train.is_emergency_brake_engaged():
 		_fail("Could not release the emergency brake while the train was stopped.")
 		return
-	train.travel_speed = 1.2
+	train.travel_speed = 4.2
 	throttle.interact(player)
-	if not is_equal_approx(train.get_target_speed(), 1.8):
-		_fail("Throttle lever did not work after releasing the emergency brake: %.2f." % train.get_target_speed())
+	var expected_after_release: float = train.travel_speed + PrototypeTrainMotion.THROTTLE_STEP
+	if not is_equal_approx(train.get_target_speed(), expected_after_release):
+		_fail(
+			"Throttle lever did not work after releasing the emergency brake: %.2f vs %.2f."
+			% [train.get_target_speed(), expected_after_release]
+		)
 		return
-	train.set_target_speed_from_lever(1.2)
+	train.set_target_speed_from_lever(4.2)
 	await process_frame
 
 	# Station interlock blocks the throttle lever and reports why.
@@ -509,25 +545,26 @@ func _run() -> void:
 	if (
 		not is_equal_approx(left_rail.position.x, -0.7)
 		or not is_equal_approx(right_rail.position.x, 0.7)
-		or not is_equal_approx(left_rail_mesh.size.z, 836.0)
-		or not is_equal_approx(right_rail_mesh.size.z, 836.0)
+		or not is_equal_approx(left_rail_mesh.size.z, 2036.0)
+		or not is_equal_approx(right_rail_mesh.size.z, 2036.0)
 		or not is_equal_approx(ballast_mesh.size.x, 3.6)
 		or not is_equal_approx(right_walkway_mesh.size.x, 1.9)
-		or not is_equal_approx(right_walkway_mesh.size.z, 836.0)
+		or not is_equal_approx(right_walkway_mesh.size.z, 2036.0)
 		or not is_equal_approx(right_walkway.position.x, 2.75)
-		or not is_equal_approx(ballast.position.z, -406.0)
+		or not is_equal_approx(right_walkway.position.z, -1006.0)
+		or not is_equal_approx(ballast.position.z, -1006.0)
 		or sleepers.multimesh == null
-		or sleepers.multimesh.instance_count != 418
+		or sleepers.multimesh.instance_count != 1018
 	):
 		_fail("Rails, ballast, sleepers, or right walkway have wrong dimensions.")
 		return
 	if (
-		not is_equal_approx(left_front_mesh.size.z, 598.0)
-		or not is_equal_approx(left_rear_mesh.size.z, 210.0)
+		not is_equal_approx(left_front_mesh.size.z, 1498.0)
+		or not is_equal_approx(left_rear_mesh.size.z, 510.0)
 		or not is_equal_approx(left_front.position.x, -2.75)
 		or not is_equal_approx(left_rear.position.x, -2.75)
-		or not is_equal_approx(left_front.position.z, -287.0)
-		or not is_equal_approx(left_rear.position.z, -719.0)
+		or not is_equal_approx(left_front.position.z, -737.0)
+		or not is_equal_approx(left_rear.position.z, -1769.0)
 	):
 		_fail("Left walkway segments do not match the route and station platform gap.")
 		return

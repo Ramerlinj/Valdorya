@@ -273,7 +273,7 @@ shadow_enabled = true
 [node name="WagonBody" type="AnimatableBody3D" parent="." node_paths=PackedStringArray("cab_collision_body", "route_root", "track_blocks_root", "control_panel_label", "damageable_component", "departure_interlock", "speed_limit_sign_label")]
 sync_to_physics = true
 script = ExtResource("3_train_motion")
-travel_speed = 1.2
+travel_speed = 4.2
 cab_collision_body = NodePath("../CabCollisionBody")
 route_root = NodePath("../TrainRoute")
 track_blocks_root = NodePath("../TrackBlocks")
@@ -281,10 +281,10 @@ control_panel_label = NodePath("WagonMeshes/ControlPanelDisplay")
 damageable_component = NodePath("DamageableCoupling")
 departure_interlock = NodePath("TrainDoors")
 speed_limit_sign_label = NodePath("../SpeedLimitSign/LimitText")
-speed_limit_start_route_distance = 360.0
-speed_limit_end_route_distance = 420.0
-speed_limit_meters_per_second = 2.5
-speed_limit_warning_margin = 30.0
+speed_limit_start_route_distance = 1100.0
+speed_limit_end_route_distance = 1300.0
+speed_limit_meters_per_second = 5.556
+speed_limit_warning_margin = 50.0
 
 [node name="CabCollisionBody" type="AnimatableBody3D" parent="."]
 sync_to_physics = true
@@ -628,7 +628,7 @@ material_override = SubResource("Material_control_panel")
 
 [node name="ControlPanelDisplay" type="Label3D" parent="WagonBody/WagonMeshes"]
 position = Vector3(0, 1.62, -14.4)
-text = "ACTUAL: 1.2 m/s\nOBJETIVO: 1.2 m/s\nESTADO: MANTENIENDO\nHACIA Pinoazul"
+text = "ACTUAL: 15 km/h\nOBJETIVO: 15 km/h\nESTADO: MANTENIENDO\nHACIA PINOAZUL · 1.5 km"
 modulate = Color(0.55, 1, 0.72, 1)
 outline_size = 4
 outline_modulate = Color(0.01, 0.025, 0.03, 1)
@@ -782,7 +782,7 @@ mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="SpeedLimitSign" type="Node3D" parent="."]
-position = Vector3(-3.55, -0.55, -260)
+position = Vector3(-3.55, -0.55, -900)
 
 [node name="Post" type="MeshInstance3D" parent="SpeedLimitSign"]
 position = Vector3(0, 1.2, 0)
@@ -796,7 +796,7 @@ material_override = SubResource("Material_speed_limit_sign")
 
 [node name="LimitText" type="Label3D" parent="SpeedLimitSign"]
 position = Vector3(0, 2.25, 0.075)
-text = "MAX\n9 km/h"
+text = "MAX\n20 km/h"
 modulate = Color(0.12, 0.1, 0.08, 1)
 outline_size = 5
 outline_modulate = Color(0.95, 0.9, 0.75, 1)
@@ -811,10 +811,10 @@ vertical_alignment = 1
 position = Vector3(0, 0, 0)
 
 [node name="Station_Pinoazul" type="Marker3D" parent="TrainRoute" groups=["train_station"]]
-position = Vector3(0, 0, -600)
+position = Vector3(0, 0, -1500)
 
 [node name="RoutePoint_TestEnd" type="Marker3D" parent="TrainRoute"]
-position = Vector3(0, 0, -800)
+position = Vector3(0, 0, -2000)
 
 [node name="TrackCorridor" type="Node3D" parent="."]
 script = ExtResource("12_track_corridor")
@@ -846,30 +846,89 @@ position = Vector3(3, -0.55, -400)
 start_route_distance = 400.0
 end_route_distance = 500.0
 
-[node name="Block06_Pinoazul" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+[node name="Block06" parent="TrackBlocks" instance=ExtResource("4_track_block")]
 position = Vector3(3, -0.55, -500)
 start_route_distance = 500.0
 end_route_distance = 600.0
 
-[node name="Block07_PinoazulExit" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+[node name="Block07" parent="TrackBlocks" instance=ExtResource("4_track_block")]
 position = Vector3(3, -0.55, -600)
 start_route_distance = 600.0
 end_route_distance = 700.0
 
-[node name="Block08_TestEnd" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+[node name="Block08" parent="TrackBlocks" instance=ExtResource("4_track_block")]
 position = Vector3(3, -0.55, -700)
 start_route_distance = 700.0
 end_route_distance = 800.0
 
-[node name="Block09_Clearance" parent="TrackBlocks" instance=ExtResource("4_track_block")]
-visible = false
-aspect_audio_player = null
+[node name="Block09" parent="TrackBlocks" instance=ExtResource("4_track_block")]
 position = Vector3(3, -0.55, -800)
 start_route_distance = 800.0
-end_route_distance = 824.0
+end_route_distance = 900.0
 
+[node name="Block10" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -900)
+start_route_distance = 900.0
+end_route_distance = 1000.0
+
+[node name="Block11" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1000)
+start_route_distance = 1000.0
+end_route_distance = 1100.0
+
+[node name="Block12" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1100)
+start_route_distance = 1100.0
+end_route_distance = 1200.0
+
+[node name="Block13" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1200)
+start_route_distance = 1200.0
+end_route_distance = 1300.0
+
+[node name="Block14" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1300)
+start_route_distance = 1300.0
+end_route_distance = 1400.0
+
+[node name="Block15_Pinoazul" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1400)
+start_route_distance = 1400.0
+end_route_distance = 1500.0
+
+[node name="Block16_PinoazulExit" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1500)
+start_route_distance = 1500.0
+end_route_distance = 1600.0
+
+[node name="Block17" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1600)
+start_route_distance = 1600.0
+end_route_distance = 1700.0
+
+[node name="Block18" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1700)
+start_route_distance = 1700.0
+end_route_distance = 1800.0
+
+[node name="Block19" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1800)
+start_route_distance = 1800.0
+end_route_distance = 1900.0
+
+[node name="Block20" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+position = Vector3(3, -0.55, -1900)
+start_route_distance = 1900.0
+end_route_distance = 2000.0
+
+[node name="Block21_Clearance" parent="TrackBlocks" instance=ExtResource("4_track_block")]
+visible = false
+aspect_audio_player = null
+position = Vector3(3, -0.55, -2000)
+start_route_distance = 2000.0
+end_route_distance = 2024.0
 [node name="PassingSiding" type="Node3D" parent="."]
-position = Vector3(5, -0.65, -550)
+position = Vector3(5, -0.65, -1450)
 
 [node name="BallastBed" type="MeshInstance3D" parent="PassingSiding"]
 position = Vector3(0, -0.02, 0)
@@ -890,24 +949,24 @@ material_override = SubResource("Material_passing_siding_rail")
 
 [node name="PassingBlock01" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
 aspect_audio_player = null
-position = Vector3(8, -0.65, -475)
-start_route_distance = 400.0
-end_route_distance = 550.0
+position = Vector3(8, -0.65, -1300)
+start_route_distance = 1300.0
+end_route_distance = 1450.0
 
 [node name="PassingBlock02" parent="PassingSidingBlocks" instance=ExtResource("4_track_block")]
 aspect_audio_player = null
-position = Vector3(8, -0.65, -625)
-start_route_distance = 550.0
-end_route_distance = 700.0
+position = Vector3(8, -0.65, -1450)
+start_route_distance = 1450.0
+end_route_distance = 1600.0
 
 [node name="PrototypeFreightTrain" parent="." instance=ExtResource("5_freight_train") node_paths=PackedStringArray("route_motion", "track_blocks_root", "siding_track_blocks_root")]
 route_motion = NodePath("../WagonBody")
 track_blocks_root = NodePath("../TrackBlocks")
 siding_track_blocks_root = NodePath("../PassingSidingBlocks")
-start_route_distance = 300.0
-siding_transition_start_route_distance = 560.0
-siding_entry_route_distance = 600.0
-travel_speed = 2.4
+start_route_distance = 900.0
+siding_transition_start_route_distance = 1460.0
+siding_entry_route_distance = 1500.0
+travel_speed = 4.0
 passing_siding_lateral_offset = 5.0
 
 [node name="CheckpointRecovery" type="Node" parent="." node_paths=PackedStringArray("train_motion", "freight_train", "player")]
@@ -917,7 +976,7 @@ freight_train = NodePath("../PrototypeFreightTrain")
 player = NodePath("../Player")
 
 [node name="StationPlatform" type="Node3D" parent="."]
-position = Vector3(0, 0, -600)
+position = Vector3(0, 0, -1500)
 
 [node name="PlatformSlab" type="MeshInstance3D" parent="StationPlatform"]
 position = Vector3(-4.15, -0.275, 0)

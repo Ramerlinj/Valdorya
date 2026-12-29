@@ -8,10 +8,10 @@ construyendo con **Godot 4.8**.
 
 El blockout jugable incluye:
 
-- Un tren recorrible entre **Puerto Bruma** y **Pinoazul** (con continuación hasta el fin de prueba),
-  con cabina transitable, palancas físicas de marcha y freno de emergencia, tablero de consola,
-  señales por bloques, tren de carga con apartadero, colisión con daño, descarrilamiento y
-  restauración desde checkpoint.
+- Un tren recorrible entre **Puerto Bruma** (0 m) y **Pinoazul** (1,5 km), con continuación hasta
+  2 km, cabina transitable, palancas físicas de marcha y freno de emergencia, tablero de consola en
+  km/h, guía de próxima parada y frenado, señales por bloques, tren de carga con apartadero,
+  colisión con daño, descarrilamiento y restauración desde checkpoint.
 - Un andén de blockout en Pinoazul, puertas deslizantes en ambos lados del vagón con controles
   `IZQ`/`DER` desde cabina y paneles interiores/exteriores, pasajeros que suben y bajan, y
   diálogos breves con opciones disponibles para cualquier rol.

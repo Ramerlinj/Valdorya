@@ -13,11 +13,17 @@ signal checkpoint_restored(station_name: String)
 signal freight_collision_occurred(component_name: String, remaining_integrity: float)
 signal derailment_occurred
 signal speed_advisory_changed(advisory: String, severity: int)
+signal stop_guidance_changed(guidance: String, severity: int)
 
-const MAX_TRAVEL_SPEED: float = 6.0
-const THROTTLE_STEP: float = 0.6
-const ACCELERATION_RATE: float = 0.8
-const SERVICE_BRAKE_RATE: float = 2.4
+const MAX_SPEED_KMH: float = 40.0
+const MAX_TRAVEL_SPEED: float = MAX_SPEED_KMH / 3.6
+const THROTTLE_STEP_KMH: float = 5.0
+const THROTTLE_STEP: float = THROTTLE_STEP_KMH / 3.6
+const INITIAL_SPEED_KMH: float = 15.0
+const INITIAL_TRAVEL_SPEED: float = INITIAL_SPEED_KMH / 3.6
+const ACCELERATION_RATE: float = 0.6
+const SERVICE_BRAKE_RATE: float = 1.1
+const EMERGENCY_BRAKE_RATE: float = 1.8
 const STATION_APPROACH_MARGIN: float = 0.1
 const ROUTE_POINT_REACHED_DISTANCE: float = 0.1
 const TRAIN_FRONT_EXTENT: float = 24.0
@@ -28,10 +34,10 @@ const FREIGHT_COLLISION_DAMAGE: float = 65.0
 const DERAILMENT_DAMAGE: float = 45.0
 const DERAILMENT_DANGER_MULTIPLIER: float = 1.8
 const DERAILMENT_REQUIRED_SECONDS: float = 1.5
-const SPEED_LIMIT_DISPLAY_DISTANCE: float = 240.0
+const SPEED_LIMIT_DISPLAY_DISTANCE: float = 300.0
 const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 
-@export_range(0.0, 6.0, 0.1) var travel_speed: float = 1.2
+@export_range(0.0, 13.0, 0.1) var travel_speed: float = 4.2
 @export var cab_collision_body: AnimatableBody3D
 @export var route_root: Node3D
 @export var track_blocks_root: Node3D
@@ -40,12 +46,12 @@ const SPEED_LIMIT_HIGH_OVERSPEED_MULTIPLIER: float = 1.3
 @export var departure_interlock: PrototypeTrainDepartureInterlock
 @export var speed_limit_sign_label: Label3D
 @export_group("Límite de velocidad de prueba")
-@export_range(0.0, 1000.0, 0.5) var speed_limit_start_route_distance: float = 360.0
-@export_range(0.0, 1000.0, 0.5) var speed_limit_end_route_distance: float = 420.0
-@export_range(0.1, 6.0, 0.1) var speed_limit_meters_per_second: float = 2.5
-@export_range(0.0, 100.0, 0.5) var speed_limit_warning_margin: float = 30.0
+@export_range(0.0, 2500.0, 0.5) var speed_limit_start_route_distance: float = 1100.0
+@export_range(0.0, 2500.0, 0.5) var speed_limit_end_route_distance: float = 1300.0
+@export_range(0.1, 13.0, 0.1) var speed_limit_meters_per_second: float = 5.556
+@export_range(0.0, 200.0, 0.5) var speed_limit_warning_margin: float = 50.0
 
-var _target_speed: float = 1.2
+var _target_speed: float = 4.2
 var _speed_control_enabled: bool = false
 var _emergency_brake_engaged: bool = false
 var _route_points: Array[Marker3D] = []
@@ -63,6 +69,8 @@ var _checkpoint_restore_station_name: String = ""
 var _speed_limit_zone_valid: bool = false
 var _speed_advisory_text: String = ""
 var _speed_advisory_severity: int = 0
+var _stop_guidance_text: String = ""
+var _stop_guidance_severity: int = 0
 var _last_station_name: String = ""
 var _last_station_route_distance: float = -1.0
 var _last_station_next_route_point_index: int = -1
@@ -111,6 +119,7 @@ func _ready() -> void:
 	_set_route_status(_get_route_status())
 	_update_track_block_occupancy(false)
 	_update_speed_advisory()
+	_update_stop_guidance()
 
 
 func _compare_track_blocks_by_start_distance(
@@ -146,9 +155,11 @@ func _physics_process(delta: float) -> void:
 	_update_route_stop_speed_limit()
 	if _speed_control_enabled:
 		var previous_speed: float = travel_speed
-		var speed_change_rate: float = (
-			SERVICE_BRAKE_RATE if _target_speed < travel_speed else ACCELERATION_RATE
-		)
+		var speed_change_rate: float = ACCELERATION_RATE
+		if _emergency_brake_engaged:
+			speed_change_rate = EMERGENCY_BRAKE_RATE
+		elif _target_speed < travel_speed:
+			speed_change_rate = SERVICE_BRAKE_RATE
 		travel_speed = move_toward(
 			travel_speed,
 			_target_speed,
@@ -174,6 +185,7 @@ func _physics_process(delta: float) -> void:
 	_advance_route_point_if_reached()
 	_update_track_block_occupancy()
 	_update_speed_advisory()
+	_update_stop_guidance()
 	_update_derailment_danger(delta)
 
 
@@ -209,6 +221,7 @@ func _trigger_derailment() -> void:
 	_set_route_status("Descarrilamiento")
 	_update_track_block_occupancy(false)
 	_update_speed_advisory()
+	_update_stop_guidance()
 	travel_speed_changed.emit(travel_speed)
 	_update_control_panel()
 	derailment_occurred.emit()
@@ -319,6 +332,109 @@ func _on_damageable_integrity_changed(
 	_maximum_integrity: float
 ) -> void:
 	_update_control_panel()
+
+
+## Returns distance, display name, and station flag for the next route stop.
+func _get_next_stop_info() -> Dictionary[String, Variant]:
+	var distance: float = 0.0
+	var last_position: Vector3 = global_position
+	for point_index: int in range(_route_point_index, _route_points.size()):
+		var route_point: Marker3D = _route_points[point_index]
+		distance += last_position.distance_to(route_point.global_position)
+		last_position = route_point.global_position
+		if _is_route_stop(route_point, point_index):
+			var is_station: bool = route_point.is_in_group(&"train_station")
+			var stop_name: String = (
+				_get_station_name(route_point) if is_station else "fin de trayecto"
+			)
+			return {
+				"found": true,
+				"distance": maxf(distance, 0.0),
+				"name": stop_name,
+				"is_station": is_station,
+			}
+	return {"found": false, "distance": 0.0, "name": "", "is_station": false}
+
+
+## Formats route distances in meters below 1 km and kilometers above it.
+func format_distance(meters: float) -> String:
+	if meters >= 1000.0:
+		return "%.1f km" % (meters / 1000.0)
+	return "%d m" % roundi(meters)
+
+
+## Returns the current stop guidance text for HUD initialization.
+func get_stop_guidance_text() -> String:
+	return _stop_guidance_text
+
+
+## Returns the stop guidance severity: 0 info, 1 braking/approach, 2 brake now, 3 derailed.
+func get_stop_guidance_severity() -> int:
+	return _stop_guidance_severity
+
+
+func _update_stop_guidance() -> void:
+	var info: Dictionary[String, Variant] = _get_next_stop_info()
+	var next_text: String = ""
+	var next_severity: int = 0
+	if _derailed:
+		next_text = "Descarrilado · recuperando el tren"
+		next_severity = 3
+	elif (
+		_at_station
+		and is_zero_approx(travel_speed)
+		and is_zero_approx(_target_speed)
+	):
+		next_text = "Parada en %s" % _last_station_name
+		next_severity = 0
+	elif (
+		is_route_complete()
+		and is_zero_approx(travel_speed)
+		and is_zero_approx(_target_speed)
+	):
+		next_text = "Fin del recorrido"
+		next_severity = 0
+	elif bool(info.get("found", false)):
+		var stop_name: String = str(info.get("name", ""))
+		var distance: float = float(info.get("distance", 0.0))
+		var is_station: bool = bool(info.get("is_station", false))
+		var max_kmh: int = roundi(MAX_SPEED_KMH)
+		if distance <= 0.35 and is_zero_approx(travel_speed) and is_zero_approx(_target_speed):
+			next_text = "Parada en %s" % stop_name if is_station else "Fin del recorrido"
+			next_severity = 0
+		else:
+			var remaining: float = maxf(distance - STATION_APPROACH_MARGIN, 0.0)
+			var safe_speed: float = sqrt(2.0 * SERVICE_BRAKE_RATE * remaining)
+			var safe_kmh: int = mini(roundi(safe_speed * 3.6), max_kmh)
+			var distance_text: String = format_distance(distance)
+			if travel_speed > safe_speed + 0.35:
+				next_text = "¡Frena! %s a %s · máx. %d km/h" % [
+					("estación " + stop_name) if is_station else stop_name,
+					distance_text,
+					safe_kmh,
+				]
+				next_severity = 2
+			elif is_station and distance <= 250.0:
+				if _speed_control_enabled and _target_speed < travel_speed - 0.05:
+					next_text = "Frenando para parar en %s · %s" % [stop_name, distance_text]
+				else:
+					next_text = "Aproximando a %s · %s · máx. %d km/h" % [
+						stop_name,
+						distance_text,
+						safe_kmh,
+					]
+				next_severity = 1
+			else:
+				next_text = (
+					("Próxima estación: %s · %s" if is_station else "Próximo destino: %s · %s")
+					% [stop_name, distance_text]
+				)
+				next_severity = 0
+	if next_text == _stop_guidance_text and next_severity == _stop_guidance_severity:
+		return
+	_stop_guidance_text = next_text
+	_stop_guidance_severity = next_severity
+	stop_guidance_changed.emit(_stop_guidance_text, _stop_guidance_severity)
 
 
 func _update_route_stop_speed_limit() -> void:
@@ -462,22 +578,29 @@ func _update_control_panel() -> void:
 		train_state = "FRENANDO"
 
 	var panel_route_status: String = _route_status
+	var next_stop_info: Dictionary[String, Variant] = _get_next_stop_info()
+	var distance_suffix: String = ""
+	if bool(next_stop_info.get("found", false)) and not _at_station:
+		distance_suffix = " · " + format_distance(float(next_stop_info.get("distance", 0.0)))
 	if panel_route_status.begins_with("Próxima estación: "):
 		panel_route_status = (
 			"HACIA " + panel_route_status.trim_prefix("Próxima estación: ").to_upper()
+			+ distance_suffix
 		)
 	elif panel_route_status.begins_with("En estación: "):
 		panel_route_status = (
 			"ESTACIÓN: " + panel_route_status.trim_prefix("En estación: ").to_upper()
 		)
+	elif panel_route_status == "Fin del recorrido":
+		panel_route_status = "FIN DE TRAYECTO"
 	else:
 		panel_route_status = panel_route_status.to_upper()
 
 	control_panel_label.text = (
-		"ACTUAL: %.1f m/s\nOBJETIVO: %.1f m/s\nESTADO: %s\n%s%s%s%s"
+		"ACTUAL: %d km/h\nOBJETIVO: %d km/h\nESTADO: %s\n%s%s%s%s"
 		% [
-			travel_speed,
-			_target_speed,
+			roundi(travel_speed * 3.6),
+			roundi(_target_speed * 3.6),
 			train_state,
 			panel_route_status,
 			interlock_status,
@@ -699,6 +822,7 @@ func restore_station_checkpoint(checkpoint: Dictionary[String, Variant]) -> bool
 	_checkpoint_restore_station_name = station_name
 	_checkpoint_restore_sync_frames = 1
 	_checkpoint_restore_pending = true
+	_update_stop_guidance()
 	return true
 
 

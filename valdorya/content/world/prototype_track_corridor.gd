@@ -11,14 +11,14 @@ const Sleeper_Depth: float = 0.22
 const Minimum_Segment_Length: float = 0.01
 
 @export_range(0.0, 200.0, 0.5) var track_start_z: float = 12.0
-@export_range(-1200.0, 0.0, 0.5) var track_end_z: float = -824.0
+@export_range(-2500.0, 0.0, 0.5) var track_end_z: float = -2024.0
 @export_range(0.8, 3.0, 0.05) var rail_gauge: float = 1.4
 @export_range(0.5, 6.0, 0.05) var walkway_width: float = 1.9
 @export_range(1.0, 4.0, 0.05) var walkway_inner_offset: float = 1.8
 @export var walkway_top_y: float = -0.55
 @export_range(0.05, 1.0, 0.01) var walkway_thickness: float = 0.24
 @export_range(0.5, 6.0, 0.1) var sleeper_spacing: float = 2.0
-@export_range(-1200.0, 0.0, 0.5) var platform_gap_center_z: float = -600.0
+@export_range(-2500.0, 0.0, 0.5) var platform_gap_center_z: float = -1500.0
 @export_range(0.0, 80.0, 0.5) var platform_gap_length: float = 28.0
 
 

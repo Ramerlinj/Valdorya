@@ -202,7 +202,7 @@ elegirá ni instalará un servicio externo hasta probar el prototipo y acordar l
 - [x] Implementar descarrilamiento solo al superar claramente el margen peligroso,
   manteniendo el exceso sostenido dentro de la zona de prueba.
 - [x] Al descarrilar, reiniciar automáticamente desde la última estación y conservar el daño.
-- [ ] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
+- [x] Ajustar velocidades y márgenes mediante pruebas; no fijar cifras finales en el diseño
   antes de medirlas.
 
 **Progreso:** el vagón de pasajeros ya conecta con una cabina de conducción transitable en el
@@ -297,6 +297,23 @@ vagón para que el tren quede elevado sobre la vía y los raíles no se vean den
 izquierda deja el hueco del andén de Pinoazul para no solaparlo. Las señales de vía, los marcadores, el letrero de velocidad, el apartadero y el tren de carga se
 bajaron en la misma medida para mantener la alineación, y la losa del andén se prolongó hasta el
 nivel del suelo lateral. Todo el corredor es blockout simple hasta el hito de mundo/arte.
+
+**Progreso (recalibración de marcha y distancias):** el HUD, la consola, las palancas y el letrero
+de velocidad usan ahora **km/h** como unidad principal (la consola conserva además distancias y la
+guía de parada). La marcha se calibró a escala de tren de montaña: velocidad máxima 40 km/h,
+crucero inicial 15 km/h, escalón de palanca 5 km/h, aceleración 0,6 m/s², freno de servicio
+1,1 m/s² y freno de emergencia 1,8 m/s² (distancia de frenado desde 40 km/h ≈ 56 m). La ruta de
+prueba pasa a **2 km**: Puerto Bruma (0 m), Pinoazul (1.500 m) y fin de trayecto (2.000 m), con 20
+bloques visibles de 100 m, bloque de despeje final, zona de límite 20 km/h entre 1.100 y 1.300 m
+con letrero en 900 m, carguero circulando a 14,4 km/h desde 900 m y apartadero 1.300–1.600 m.
+Mientras se conduce, el HUD muestra una guía explícita de la próxima parada: distancia (`1.5 km`),
+`Aproximando a …` con velocidad máxima recomendada, `Frenando para parar en …` cuando actúa el
+frenado automático de aproximación y `Parada en Pinoazul` al detenerse; en caso de exceso avisa
+`¡Frena!`. Las cifras anteriores de 600/800 m y m/s quedan sustituidas por esta recalibración.
+Las pruebas `valdorya/tests/test_speed_and_stop_guidance.gd` (unidades, escala, ruta y secuencia de
+guía de parada) y `valdorya/tests/test_full_route_cruise.gd` (crucero inicial de 15 km/h hasta
+Pinoazul sin incidentes, unos 359 s simulados) reproducen la calibración; captura de control en
+`/tmp/opencode/cab_controls_overview.png`.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
 seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda

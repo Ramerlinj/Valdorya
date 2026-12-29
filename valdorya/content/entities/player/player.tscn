@@ -37,7 +37,7 @@ shading_mode = 0
 metallic = 0.55
 roughness = 0.38
 
-[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "pause_menu", "dialogue_panel")]
+[node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("head", "interaction_ray", "interaction_tool", "interaction_prompt", "train_speed_label", "route_status_label", "damage_status_label", "speed_advisory_label", "stop_guidance_label", "pause_menu", "dialogue_panel")]
 script = ExtResource("1_player_script")
 head = NodePath("Head")
 interaction_ray = NodePath("Head/Camera3D/InteractionRay")
@@ -47,6 +47,7 @@ train_speed_label = NodePath("HUD/TrainSpeedLabel")
 route_status_label = NodePath("HUD/RouteStatusLabel")
 damage_status_label = NodePath("HUD/TrainDamageLabel")
 speed_advisory_label = NodePath("HUD/SpeedAdvisoryLabel")
+stop_guidance_label = NodePath("HUD/StopGuidanceLabel")
 pause_menu = NodePath("HUD/PauseMenu")
 dialogue_panel = NodePath("HUD/DialoguePanel")
 
@@ -153,7 +154,7 @@ theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 2
-text = "Velocidad: 1.2 m/s"
+text = "Velocidad: 15 km/h"
 
 [node name="RouteStatusLabel" type="Label" parent="HUD"]
 anchors_preset = 3
@@ -172,6 +173,23 @@ theme_override_font_sizes/font_size = 16
 horizontal_alignment = 2
 text = "Próxima estación: Pinoazul"
 
+[node name="StopGuidanceLabel" type="Label" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -116.0
+offset_right = -18.0
+offset_bottom = -88.0
+theme_override_colors/font_color = Color(0.76, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+text = ""
+
 [node name="TrainDamageLabel" type="Label" parent="HUD"]
 visible = false
 anchors_preset = 3
@@ -180,9 +198,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -360.0
-offset_top = -116.0
+offset_top = -144.0
 offset_right = -18.0
-offset_bottom = -88.0
+offset_bottom = -116.0
 theme_override_colors/font_color = Color(1, 0.62, 0.25, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5
@@ -198,9 +216,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -360.0
-offset_top = -144.0
+offset_top = -172.0
 offset_right = -18.0
-offset_bottom = -116.0
+offset_bottom = -144.0
 theme_override_colors/font_color = Color(0.76, 0.9, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 1)
 theme_override_constants/outline_size = 5

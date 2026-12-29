@@ -57,8 +57,8 @@ func _run() -> void:
 			block.start_route_distance = float(block_index) * 10.0
 			block.end_route_distance = float(block_index + 1) * 10.0
 		else:
-			block.start_route_distance = 80.0
-			block.end_route_distance = 104.0
+			block.start_route_distance = 200.0 + float(block_index) * 10.0
+			block.end_route_distance = 210.0 + float(block_index) * 10.0
 
 	root.add_child(wagon)
 	freight.set_physics_process(false)

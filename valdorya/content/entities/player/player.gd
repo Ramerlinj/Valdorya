@@ -35,6 +35,7 @@ const FALL_RECOVERY_Y: float = -3.0
 @export var interaction_prompt: Label
 @export var train_speed_label: Label
 @export var route_status_label: Label
+@export var stop_guidance_label: Label
 @export var damage_status_label: Label
 @export var speed_advisory_label: Label
 @export var pause_menu: PrototypePauseMenu
@@ -64,6 +65,7 @@ func _ready() -> void:
 		or not is_instance_valid(interaction_prompt)
 		or not is_instance_valid(train_speed_label)
 		or not is_instance_valid(route_status_label)
+		or not is_instance_valid(stop_guidance_label)
 		or not is_instance_valid(damage_status_label)
 		or not is_instance_valid(speed_advisory_label)
 		or not is_instance_valid(pause_menu)
@@ -94,12 +96,17 @@ func _ready() -> void:
 		train_motion.route_status_changed.connect(_on_route_status_changed)
 		train_motion.checkpoint_restored.connect(move_to_checkpoint_spawn)
 		train_motion.speed_advisory_changed.connect(_on_speed_advisory_changed)
+		train_motion.stop_guidance_changed.connect(_on_stop_guidance_changed)
 		if is_instance_valid(train_motion.damageable_component):
 			train_motion.damageable_component.integrity_changed.connect(
 				_on_train_component_integrity_changed
 			)
 		_on_train_speed_changed(train_motion.travel_speed)
 		_on_route_status_changed(train_motion.get_route_status())
+		_on_stop_guidance_changed(
+			train_motion.get_stop_guidance_text(),
+			train_motion.get_stop_guidance_severity()
+		)
 		_on_speed_advisory_changed(
 			train_motion.get_speed_advisory_text(),
 			train_motion.get_speed_advisory_severity()
@@ -160,11 +167,39 @@ func _update_interaction_target() -> void:
 
 
 func _on_train_speed_changed(speed: float) -> void:
-	train_speed_label.text = "Velocidad: %.1f m/s" % speed
+	train_speed_label.text = "Velocidad: %d km/h" % roundi(speed * 3.6)
+
+
+func _on_stop_guidance_changed(guidance: String, severity: int) -> void:
+	stop_guidance_label.text = guidance
+	stop_guidance_label.visible = not guidance.is_empty()
+	match severity:
+		1:
+			stop_guidance_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.82, 0.35, 1.0)
+			)
+		2:
+			stop_guidance_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.32, 0.22, 1.0)
+			)
+		3:
+			stop_guidance_label.add_theme_color_override(
+				"font_color",
+				Color(1.0, 0.24, 0.2, 1.0)
+			)
+		_:
+			stop_guidance_label.add_theme_color_override(
+				"font_color",
+				Color(0.76, 0.9, 1.0, 1.0)
+			)
 
 
 func _on_route_status_changed(status: String) -> void:
 	route_status_label.text = status
+	# Stop guidance already shows the next station and distance while en route.
+	route_status_label.visible = not status.begins_with("Próxima estación:")
 
 
 ## Moves the player to the safe cab spawn after the train restores its checkpoint.

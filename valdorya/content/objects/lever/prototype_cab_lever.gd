@@ -14,7 +14,7 @@ const ACTIVE_GREEN: Color = Color(0.3, 0.84, 0.5, 1.0)
 const ACTIVE_RED: Color = Color(0.92, 0.32, 0.24, 1.0)
 const IDLE_COLOR: Color = Color(0.3, 0.33, 0.35, 1.0)
 const HANDLE_FOLLOW_RATE: float = 12.0
-const DRAG_SPEED_PER_PIXEL: float = 0.02
+const DRAG_SPEED_PER_PIXEL: float = 0.03
 
 @export_enum("Marcha", "Freno") var mode: int = MODE_THROTTLE
 @export var train_motion: PrototypeTrainMotion
@@ -95,7 +95,7 @@ func refresh() -> void:
 		prompt_text = (
 			"Suelta para fijar la marcha" if _is_dragging else _get_throttle_prompt()
 		)
-		status_label.text = "MARCHA\n%.1f m/s" % target_speed
+		status_label.text = "MARCHA\n%d km/h" % roundi(target_speed * 3.6)
 		if target_speed > 0.001:
 			indicator_color = ACTIVE_GREEN
 	else:
