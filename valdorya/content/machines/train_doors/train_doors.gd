@@ -2,7 +2,7 @@ extends PrototypeTrainDepartureInterlock
 
 class_name PrototypeTrainDoors
 
-## Central door lever, sliding passenger doors, station departure interlock, and open-door wind effects.
+## Door control panel, sliding passenger doors, station departure interlock, and open-door wind effects.
 
 signal door_state_changed(is_open: bool)
 signal departure_confirmation_changed(is_confirmed: bool)
@@ -33,6 +33,7 @@ const DOOR_PASSABLE_PROGRESS: float = 0.5
 
 @export var train_motion: PrototypeTrainMotion
 @export var lever: PrototypeLever
+@export var door_control: PrototypeDoorControl
 @export var left_leaf: Node3D
 @export var right_leaf: Node3D
 @export var door_blocker: CollisionShape3D
@@ -61,7 +62,7 @@ var _paper_rest_transforms: Array[Transform3D] = []
 func _ready() -> void:
 	if (
 		not is_instance_valid(train_motion)
-		or not is_instance_valid(lever)
+		or not is_instance_valid(door_control)
 		or not is_instance_valid(left_leaf)
 		or not is_instance_valid(right_leaf)
 		or not is_instance_valid(door_blocker)
@@ -71,7 +72,7 @@ func _ready() -> void:
 		or not is_instance_valid(curtains_root)
 		or not is_instance_valid(papers_root)
 	):
-		push_error("PrototypeTrainDoors requires all door, lever, UI, audio, and prop references.")
+		push_error("PrototypeTrainDoors requires all door, control, UI, audio, and prop references.")
 		set_physics_process(false)
 		return
 
@@ -89,7 +90,7 @@ func _ready() -> void:
 			_paper_rest_transforms.append(paper.transform)
 
 	_prepare_audio_streams()
-	if not lever.state_changed.is_connected(_on_lever_state_changed):
+	if is_instance_valid(lever) and not lever.state_changed.is_connected(_on_lever_state_changed):
 		lever.state_changed.connect(_on_lever_state_changed)
 	if not train_motion.station_arrived.is_connected(_on_station_arrived):
 		train_motion.station_arrived.connect(_on_station_arrived)
@@ -164,8 +165,8 @@ func _on_lever_state_changed(_is_active: bool) -> void:
 	operate_central_lever()
 
 
-## Advances the central lever: open/close doors and confirm station departure when required.
-func operate_central_lever() -> void:
+## Advances the door control: open/close doors and confirm station departure when required.
+func activate_door_control() -> void:
 	if _doors_open:
 		_set_doors_open(false)
 		return
@@ -185,6 +186,11 @@ func operate_central_lever() -> void:
 		_set_departure_confirmed(false)
 		_station_doors_opened = true
 	_set_doors_open(true)
+
+
+## Compatibility wrapper for earlier lever-driven callers and tests.
+func operate_central_lever() -> void:
+	activate_door_control()
 
 
 ## Reports whether the doors are currently commanded open.
@@ -227,7 +233,7 @@ func restore_for_checkpoint(at_station: bool) -> void:
 ## Returns a short status line for the cab control panel.
 func get_control_panel_status_text() -> String:
 	if _station_service_active and not _departure_confirmed:
-		return "SALIDA BLOQUEADA · %s" % get_lever_prompt().to_upper()
+		return "SALIDA BLOQUEADA · %s" % get_door_prompt().to_upper()
 
 	var status: String = get_status_text()
 	if status.begins_with("PUERTAS "):
@@ -249,8 +255,8 @@ func get_status_text() -> String:
 	return STATUS_CLOSED
 
 
-## Returns the central-lever interaction prompt for the current door state.
-func get_lever_prompt() -> String:
+## Returns the door-control interaction prompt for the current door state.
+func get_door_prompt() -> String:
 	if _doors_open:
 		return PROMPT_CLOSE
 	if _station_service_active and not _departure_confirmed and _station_doors_opened:
@@ -258,6 +264,11 @@ func get_lever_prompt() -> String:
 			return PROMPT_CLOSING
 		return PROMPT_CONFIRM
 	return PROMPT_OPEN
+
+
+## Compatibility alias for earlier lever-prompt callers.
+func get_lever_prompt() -> String:
+	return get_door_prompt()
 
 
 func _on_station_arrived(_station_name: String) -> void:
@@ -297,7 +308,9 @@ func _update_status_ui() -> void:
 	if is_instance_valid(status_label):
 		status_label.text = get_status_text()
 	if is_instance_valid(lever):
-		lever.prompt_text = get_lever_prompt()
+		lever.prompt_text = get_door_prompt()
+	if is_instance_valid(door_control):
+		door_control.refresh()
 	interlock_status_changed.emit()
 
 

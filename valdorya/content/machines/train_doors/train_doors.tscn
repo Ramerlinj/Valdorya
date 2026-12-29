@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://cihvj3by463m2"]
+[gd_scene load_steps=17 format=3 uid="uid://cihvj3by463m2"]
 
 [ext_resource type="Script" uid="uid://dveppuissb228" path="res://content/machines/train_doors/train_doors.gd" id="1_doors_script"]
+[ext_resource type="Script" path="res://content/machines/train_doors/prototype_door_control.gd" id="2_door_control_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door_blocker"]
 size = Vector3(0.18, 2.4, 1.4)
@@ -34,8 +35,26 @@ roughness = 0.92
 albedo_color = Color(0.88, 0.83, 0.68, 1)
 roughness = 0.95
 
-[node name="TrainDoors" type="Node3D" node_paths=PackedStringArray("left_leaf", "right_leaf", "door_blocker", "status_label", "wind_audio_player", "door_audio_player", "curtains_root", "papers_root")]
+[sub_resource type="BoxShape3D" id="BoxShape3D_control"]
+size = Vector3(0.6, 0.56, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door_approach"]
+size = Vector3(0.55, 2.1, 1.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_control_plate"]
+size = Vector3(0.05, 0.24, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_control_led"]
+size = Vector3(0.025, 0.05, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="Material_control_plate"]
+albedo_color = Color(0.11, 0.13, 0.14, 1)
+metallic = 0.7
+roughness = 0.38
+
+[node name="TrainDoors" type="Node3D" node_paths=PackedStringArray("door_control", "left_leaf", "right_leaf", "door_blocker", "status_label", "wind_audio_player", "door_audio_player", "curtains_root", "papers_root")]
 script = ExtResource("1_doors_script")
+door_control = NodePath("DoorControl")
 left_leaf = NodePath("LeftLeaf")
 right_leaf = NodePath("RightLeaf")
 door_blocker = NodePath("DoorBlocker/CollisionShape3D")
@@ -146,3 +165,58 @@ position = Vector3(0.15, 0.018, 2.55)
 rotation_degrees = Vector3(0, 42, 0)
 mesh = SubResource("BoxMesh_paper")
 material_override = SubResource("Material_paper")
+
+[node name="DoorControl" type="StaticBody3D" parent="." node_paths=PackedStringArray("doors", "doorway_shape", "interior_indicator", "exterior_indicator")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_door_control_script")
+doors = NodePath("..")
+doorway_shape = NodePath("DoorwayInteractionShape")
+interior_indicator = NodePath("InteriorIndicator")
+exterior_indicator = NodePath("ExteriorIndicator")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorControl"]
+position = Vector3(-1.7, 0.86, 2.78)
+shape = SubResource("BoxShape3D_control")
+
+[node name="DoorwayInteractionShape" type="CollisionShape3D" parent="DoorControl"]
+position = Vector3(-1.7, 1.15, 1.4)
+shape = SubResource("BoxShape3D_door_approach")
+
+[node name="InteriorPlate" type="MeshInstance3D" parent="DoorControl"]
+position = Vector3(-1.575, 0.86, 2.8)
+mesh = SubResource("BoxMesh_control_plate")
+material_override = SubResource("Material_control_plate")
+
+[node name="InteriorIndicator" type="MeshInstance3D" parent="DoorControl"]
+position = Vector3(-1.545, 0.92, 2.8)
+mesh = SubResource("BoxMesh_control_led")
+
+[node name="InteriorLabel" type="Label3D" parent="DoorControl"]
+position = Vector3(-1.54, 0.81, 2.8)
+rotation_degrees = Vector3(0, 90, 0)
+text = "PUERTAS"
+font_size = 18
+pixel_size = 0.0026
+modulate = Color(0.93, 0.85, 0.66, 1)
+outline_size = 4
+outline_modulate = Color(0.04, 0.04, 0.04, 1)
+
+[node name="ExteriorPlate" type="MeshInstance3D" parent="DoorControl"]
+position = Vector3(-1.825, 0.86, 2.8)
+mesh = SubResource("BoxMesh_control_plate")
+material_override = SubResource("Material_control_plate")
+
+[node name="ExteriorIndicator" type="MeshInstance3D" parent="DoorControl"]
+position = Vector3(-1.855, 0.92, 2.8)
+mesh = SubResource("BoxMesh_control_led")
+
+[node name="ExteriorLabel" type="Label3D" parent="DoorControl"]
+position = Vector3(-1.86, 0.81, 2.8)
+rotation_degrees = Vector3(0, -90, 0)
+text = "PUERTAS"
+font_size = 18
+pixel_size = 0.0026
+modulate = Color(0.93, 0.85, 0.66, 1)
+outline_size = 4
+outline_modulate = Color(0.04, 0.04, 0.04, 1)

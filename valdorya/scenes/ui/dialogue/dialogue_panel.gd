@@ -21,10 +21,19 @@ const MODAL_DIALOGUE_GROUP: StringName = &"prototype_modal_dialogue"
 @export var options_container: VBoxContainer
 @export var hint_label: Label
 
+const BUTTON_FONT_SIZE: int = 13
+const BUTTON_HEIGHT: float = 30.0
+const OPTION_NORMAL_COLOR: Color = Color(0.86, 0.9, 0.92, 1.0)
+const OPTION_ACTIVE_COLOR: Color = Color(1.0, 0.98, 0.94, 1.0)
+
 var _dialogue: PrototypeDialogue = null
 var _current_line: PrototypeDialogueLine = null
 var _option_buttons: Array[Button] = []
 var _is_open: bool = false
+var _option_normal_style: StyleBoxFlat = StyleBoxFlat.new()
+var _option_hover_style: StyleBoxFlat = StyleBoxFlat.new()
+var _option_focus_style: StyleBoxFlat = StyleBoxFlat.new()
+var _option_pressed_style: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _ready() -> void:
@@ -41,7 +50,31 @@ func _ready() -> void:
 		set_process_input(false)
 		return
 
+	_build_option_styles()
 	visible = false
+
+
+func _build_option_styles() -> void:
+	_option_normal_style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	_option_hover_style.bg_color = Color(0.3, 0.62, 0.66, 0.16)
+	_option_focus_style.bg_color = Color(0.3, 0.62, 0.66, 0.22)
+	_option_focus_style.border_width_left = 2
+	_option_focus_style.border_color = Color(0.95, 0.8, 0.48, 0.95)
+	_option_pressed_style.bg_color = Color(0.3, 0.62, 0.66, 0.3)
+	for style: StyleBoxFlat in [
+		_option_normal_style,
+		_option_hover_style,
+		_option_focus_style,
+		_option_pressed_style,
+	]:
+		style.content_margin_left = 10.0
+		style.content_margin_right = 10.0
+		style.content_margin_top = 4.0
+		style.content_margin_bottom = 4.0
+		style.corner_radius_top_left = 5
+		style.corner_radius_top_right = 5
+		style.corner_radius_bottom_right = 5
+		style.corner_radius_bottom_left = 5
 
 
 ## Reports whether the dialogue box is currently waiting for an option.
@@ -145,17 +178,46 @@ func _show_line(line: PrototypeDialogueLine) -> void:
 	for option_index: int in range(line.options.size()):
 		var option: PrototypeDialogueOption = line.options[option_index]
 		var button: Button = Button.new()
-		button.text = "%d · %s" % [option_index + 1, option.text]
+		button.text = "%d   %s" % [option_index + 1, option.text]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.custom_minimum_size = Vector2(0.0, 38.0)
+		button.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
 		button.focus_mode = Control.FOCUS_ALL
-		button.add_theme_font_size_override("font_size", 16)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
+		button.add_theme_color_override("font_color", OPTION_NORMAL_COLOR)
+		button.add_theme_color_override("font_hover_color", OPTION_ACTIVE_COLOR)
+		button.add_theme_color_override("font_focus_color", OPTION_ACTIVE_COLOR)
+		button.add_theme_color_override("font_pressed_color", OPTION_ACTIVE_COLOR)
+		button.add_theme_stylebox_override("normal", _option_normal_style)
+		button.add_theme_stylebox_override("hover", _option_hover_style)
+		button.add_theme_stylebox_override("focus", _option_focus_style)
+		button.add_theme_stylebox_override("pressed", _option_pressed_style)
 		button.pressed.connect(select_option.bind(option_index))
 		options_container.add_child(button)
 		_option_buttons.append(button)
-	hint_label.text = "Elige con 1–%d o el ratón · Esc cerrar" % line.options.size()
+	_wire_focus_neighbors()
+	var option_count: int = line.options.size()
+	var option_hint: String = "1" if option_count == 1 else "1–%d" % option_count
+	hint_label.text = "%s o clic  ·  Esc cerrar" % option_hint
 	if not _option_buttons.is_empty():
 		call_deferred(&"_focus_first_option")
+
+
+func _wire_focus_neighbors() -> void:
+	var count: int = _option_buttons.size()
+	if count == 0:
+		return
+	for index: int in range(count):
+		var button: Button = _option_buttons[index]
+		var previous_button: Button = _option_buttons[(index - 1 + count) % count]
+		var next_button: Button = _option_buttons[(index + 1) % count]
+		button.focus_neighbor_top = button.get_path_to(previous_button)
+		button.focus_neighbor_bottom = button.get_path_to(next_button)
+		button.focus_neighbor_left = button.get_path_to(button)
+		button.focus_neighbor_right = button.get_path_to(button)
+		if count == 1:
+			button.focus_next = button.get_path_to(button)
+			button.focus_previous = button.get_path_to(button)
 
 
 func _focus_first_option() -> void:

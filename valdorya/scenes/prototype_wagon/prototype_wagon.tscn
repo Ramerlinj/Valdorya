@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b03dm5jus5bdl"]
 
 [ext_resource type="PackedScene" uid="uid://dw8xxtch6ywji" path="res://content/entities/player/player.tscn" id="1_player"]
-[ext_resource type="PackedScene" uid="uid://whkykv673se8" path="res://content/objects/lever/prototype_lever.tscn" id="2_lever"]
 [ext_resource type="Script" uid="uid://efifilsknvfa" path="res://content/machines/prototype_train/prototype_train_motion.gd" id="3_train_motion"]
 [ext_resource type="PackedScene" uid="uid://drnkmavf10p24" path="res://content/machines/prototype_track_block/prototype_track_block.tscn" id="4_track_block"]
 [ext_resource type="PackedScene" uid="uid://7072ykiqwrfo" path="res://content/machines/prototype_freight_train/prototype_freight_train.tscn" id="5_freight_train"]
@@ -672,12 +671,8 @@ shadow_enabled = false
 position = Vector3(0, 0, 2.2)
 train_motion = NodePath("../WagonBody")
 
-[node name="PrototypeLever" parent="WagonBody" instance=ExtResource("2_lever")]
-position = Vector3(0, 0, -1.1)
-
-[node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion", "lever")]
+[node name="TrainDoors" parent="WagonBody" instance=ExtResource("8_train_doors") node_paths=PackedStringArray("train_motion")]
 train_motion = NodePath("..")
-lever = NodePath("../PrototypeLever")
 
 [node name="TracksideMarkers" type="Node3D" parent="."]
 

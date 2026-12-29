@@ -283,9 +283,9 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 ### Hito 4 — Estaciones, puertas y pasajeros
 
 - [x] Crear un andén de prueba y alinear/detener el tren en él.
-- [x] Implementar la secuencia de parada: freno seguro, palanca central, puertas y confirmación
+- [x] Implementar la secuencia de parada: freno seguro, control de puertas y confirmación
   antes de partir.
-- [x] Permitir que cualquier tripulante opere la palanca central.
+- [x] Permitir que cualquier tripulante opere el control de puertas.
 - [x] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
   papeles, sin expulsar a pasajeros o jugadores.
 - [x] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
@@ -298,8 +298,9 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 del vagón (`x` de −6,5 a −1,8 m en la escena), con superficie a `y=0`, borde amarillo, banco y cartel
 «PINOAZUL». El tren ya se detiene alineado con el andén al llegar a la estación. El vagón tiene un
 hueco practicable de 1,4 m en la pared izquierda con dos hojas deslizantes y colisión que se
-deshabilita a partir del 50% de apertura. La palanca central (`WagonBody/PrototypeLever`) controla
-las puertas sin restricción de rol ni de puesto de conducción: al llegar a Pinoazul el bloqueo de
+deshabilita a partir del 50% de apertura. La palanca central inicial (`WagonBody/PrototypeLever`)
+se sustituyó en el cuarto incremento por un control de puertas junto a la puerta, operable sin
+restricción de rol ni de puesto de conducción: al llegar a Pinoazul el bloqueo de
 salida impide acelerar desde cabina hasta completar la secuencia «abrir puertas → cerrar puertas →
 confirmar salida»; cerrar exige esperar a que terminen de deslizarse y el HUD/la consola indican el
 bloqueo y el paso pendiente. Volver a abrir tras confirmar reactiva el bloqueo. La restauración de
@@ -349,6 +350,20 @@ rayo, un interactor genérico sin rol, opciones, teclado, bloqueo de controles, 
 capturas de control en `/tmp/opencode/dialogue_prompt.png`,
 `/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`. Lía, la campanera y
 el farol quedan pendientes.
+
+**Progreso (cuarto incremento):** `PrototypeDoorControl` sustituye el uso de la palanca central:
+al acercarse a la puerta cerrada o al panel de pared «PUERTAS» (con LED de estado) y pulsar `E` se
+abren o cierran las puertas; el panel también es accesible desde el andén. Al abrir, la zona de
+interacción de la puerta se desactiva para no interceptar el paso ni el diálogo con pasajeros, y
+se reactiva al cerrar. Se conserva la secuencia de estación abrir → cerrar → confirmar salida y
+`operate_central_lever()` como compatibilidad; `PrototypeLever` queda en el repositorio para el
+futuro, pero ya no está colocado en el vagón. El panel de diálogo se rediseñó siguiendo la skill
+`game-ui-ux`: caja inferior compacta que se ajusta al contenido (560 px de ancho, 223 px de alto
+con tres opciones y 157 px con una), tipografía y márgenes reducidos, foco visible, navegación
+circular entre opciones y sin cubrir la pantalla. Pruebas `test_door_control.gd` y
+`test_dialogue_interaction.gd`; capturas de control en `/tmp/opencode/door_control_closed.png`,
+`/tmp/opencode/door_control_open.png`, `/tmp/opencode/dialogue_prompt.png`,
+`/tmp/opencode/dialogue_options.png` y `/tmp/opencode/dialogue_response.png`.
 
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
 con Lía y termina la primera entrega.
