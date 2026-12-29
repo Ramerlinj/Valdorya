@@ -31,7 +31,7 @@ static func get_dialogue(dialogue_id: StringName) -> PrototypeDialogue:
 			return null
 
 
-## Checks that every line is reachable and each option points to a valid line.
+## Checks that every line has text/options and each option points to a valid line.
 static func validate_dialogue(dialogue: PrototypeDialogue) -> String:
 	if dialogue == null:
 		return "dialogue is null"

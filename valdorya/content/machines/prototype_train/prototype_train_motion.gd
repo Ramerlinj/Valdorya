@@ -769,6 +769,8 @@ func is_station_departure_blocked() -> bool:
 
 ## Sets or releases the latched emergency/service brake without starting the train.
 func set_emergency_brake(enabled: bool) -> void:
+	if enabled and _derailed:
+		return
 	if _emergency_brake_engaged == enabled:
 		return
 	_emergency_brake_engaged = enabled
@@ -779,8 +781,10 @@ func set_emergency_brake(enabled: bool) -> void:
 	_update_control_panel()
 
 
-## Toggles the latched emergency/service brake in any train state.
+## Toggles the latched emergency/service brake; releasing stays possible after derailment.
 func toggle_emergency_brake() -> void:
+	if _derailed and not _emergency_brake_engaged:
+		return
 	set_emergency_brake(not _emergency_brake_engaged)
 
 
@@ -791,16 +795,21 @@ func apply_service_brake() -> void:
 	set_emergency_brake(true)
 
 
+## Reports whether the throttle lever is currently allowed to change target speed.
+func can_adjust_lever_speed() -> bool:
+	return (
+		has_route()
+		and not is_route_complete()
+		and not _waiting_for_freight_clear
+		and not _derailed
+		and not is_station_departure_blocked()
+		and not _emergency_brake_engaged
+	)
+
+
 ## Sets the requested speed directly from the draggable cab throttle lever.
 func set_target_speed_from_lever(requested_speed: float) -> bool:
-	if (
-		not has_route()
-		or is_route_complete()
-		or _waiting_for_freight_clear
-		or _derailed
-		or is_station_departure_blocked()
-		or _emergency_brake_engaged
-	):
+	if not can_adjust_lever_speed():
 		return false
 	_speed_control_enabled = true
 	_set_target_speed(clampf(requested_speed, 0.0, MAX_TRAVEL_SPEED))

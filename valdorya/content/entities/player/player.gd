@@ -22,6 +22,7 @@ const TRAIN_CONTROL_LOCAL_MIN_Z: float = -15.5
 const TRAIN_CONTROL_LOCAL_MAX_Z: float = -12.5
 const TRAIN_CONTROL_MAX_LOCAL_X: float = 1.3
 const CHECKPOINT_PLAYER_LOCAL_OFFSET: Vector3 = Vector3(0.0, 0.0, 2.2)
+const FALL_RECOVERY_Y: float = -3.0
 
 @export_range(0.5, 8.0, 0.1) var movement_speed: float = 4.5
 @export_range(2.0, 10.0, 0.1) var jump_velocity: float = 5.5
@@ -52,6 +53,7 @@ var _interaction_tool_rest_position: Vector3 = Vector3.ZERO
 var _interaction_tool_tween: Tween = null
 var _checkpoint_platform_carry_suppressed: bool = false
 var _saved_platform_floor_layers: int = 0
+var _airborne_carry_velocity: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
@@ -117,6 +119,15 @@ func _update_interaction_target() -> void:
 		interaction_prompt.text = ""
 		return
 	_current_interactable = null
+	var collider: Object = interaction_ray.get_collider()
+	if collider is PrototypeCabLever and (collider as PrototypeCabLever).is_dragging():
+		_current_interactable = collider as Interactable
+		interaction_prompt.text = "Arrastra arriba/abajo para regular la marcha"
+		return
+	if collider is Interactable:
+		_current_interactable = collider as Interactable
+		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
+		return
 	if (
 		is_instance_valid(train_motion)
 		and _is_near_driver_controls()
@@ -131,15 +142,7 @@ func _update_interaction_target() -> void:
 	):
 		interaction_prompt.text = "Espera a que el tren de carga despeje la vía"
 		return
-
-	var collider: Object = interaction_ray.get_collider()
-	if collider is PrototypeCabLever and (collider as PrototypeCabLever).is_dragging():
-		_current_interactable = collider as Interactable
-		interaction_prompt.text = "Arrastra arriba/abajo para regular la marcha"
-	elif collider is Interactable:
-		_current_interactable = collider as Interactable
-		interaction_prompt.text = "[E] " + _current_interactable.prompt_text
-	elif _is_near_driver_controls():
+	if _is_near_driver_controls():
 		if not train_motion.has_route():
 			interaction_prompt.text = "Ruta no disponible"
 		elif train_motion.is_waiting_for_freight_clear():
@@ -351,6 +354,10 @@ func _hide_interaction_tool() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var grounded_before: bool = is_on_floor()
+	if grounded_before:
+		var platform_velocity: Vector3 = get_platform_velocity()
+		_airborne_carry_velocity = Vector3(platform_velocity.x, 0.0, platform_velocity.z)
 	var input_vector: Vector2 = Vector2.ZERO
 	if not _dialogue_open:
 		input_vector = Input.get_vector(
@@ -363,19 +370,25 @@ func _physics_process(delta: float) -> void:
 	move_direction.y = 0.0
 	move_direction = move_direction.normalized()
 
-	velocity.x = move_direction.x * movement_speed
-	velocity.z = move_direction.z * movement_speed
+	var horizontal_velocity: Vector3 = move_direction * movement_speed
+	if not grounded_before:
+		horizontal_velocity += _airborne_carry_velocity
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
 
-	if not _dialogue_open and Input.is_action_just_pressed(&"jump") and is_on_floor():
+	if not _dialogue_open and Input.is_action_just_pressed(&"jump") and grounded_before:
 		velocity.y = jump_velocity
 
-	if is_on_floor():
+	if grounded_before:
 		if velocity.y < 0.0:
 			velocity.y = 0.0
 	else:
 		velocity.y -= GRAVITY * delta
 
 	move_and_slide()
+	if global_position.y < FALL_RECOVERY_Y:
+		move_to_checkpoint_spawn("")
+		return
 	if _checkpoint_platform_carry_suppressed:
 		_checkpoint_platform_carry_suppressed = false
 		platform_floor_layers = _saved_platform_floor_layers

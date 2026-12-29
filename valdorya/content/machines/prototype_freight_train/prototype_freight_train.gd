@@ -28,6 +28,7 @@ const MINIMUM_PASSING_SIDING_OFFSET: float = 4.5
 @export_range(0.0, 1000.0, 0.1) var siding_entry_route_distance: float = 60.0
 @export_range(0.1, 6.0, 0.1) var travel_speed: float = 0.8
 @export_range(0.0, 12.0, 0.1) var passing_siding_lateral_offset: float = 5.0
+@export_range(-1.0, 1.0, 0.01) var track_vertical_offset: float = -0.44
 
 var _state: State = State.APPROACHING_SIDING_ENTRY
 var _route_distance: float = 0.0
@@ -171,7 +172,11 @@ func _get_siding_track_position(route_distance: float) -> Vector3:
 		clamped_route_distance
 	)
 	var side_direction: Vector3 = direction.cross(Vector3.UP).normalized()
-	return route_position + side_direction * passing_siding_lateral_offset * lateral_progress
+	return (
+		route_position
+		+ side_direction * passing_siding_lateral_offset * lateral_progress
+		+ Vector3(0.0, track_vertical_offset, 0.0)
+	)
 
 
 func _update_block_occupancy(play_alerts: bool = true) -> void:

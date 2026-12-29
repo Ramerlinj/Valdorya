@@ -284,12 +284,17 @@ quita con `E`, clic o `F` indistintamente con el tren parado, arrancando o en ma
 libera al accionar la marcha), ambas con indicador, rótulo de estado y manilla animada. El jugador
 puede saltar con `Espacio` (altura suficiente para volver al piso del vagón desde el suelo lateral).
 Las palancas reflejan el bloqueo de salida por puertas y se actualizan con las señales de velocidad
-objetivo, freno de emergencia y checkpoint.
+objetivo, freno de emergencia y checkpoint. El salto conserva la velocidad horizontal de la
+plataforma cuando se realiza dentro del tren en marcha; si el jugador cae por debajo de `y=-3`
+reaparece automáticamente en el punto seguro del vagón. Con el tren descarrilado el freno de
+emergencia puede liberarse pero no enclavarse, y el arrastre de la marcha se rechaza mientras la
+salida esté bloqueada, el tren descarrilado o espere al carguero.
 También hay un corredor provisional `TrackCorridor` con balasto, dos raíles, traviesas y franjas
 laterales transitables de 1,9 m a ambos lados de la vía, situadas 0,55 m por debajo del piso del
 vagón para que el tren quede elevado sobre la vía y los raíles no se vean dentro del tren; la franja
-izquierda deja el hueco del andén de Pinoazul para no solaparlo. Todo el corredor es blockout simple
-hasta el hito de mundo/arte.
+izquierda deja el hueco del andén de Pinoazul para no solaparlo. Los marcadores de vía, el letrero
+de velocidad, el apartadero y el tren de carga se bajaron en la misma medida para mantener la
+alineación. Todo el corredor es blockout simple hasta el hito de mundo/arte.
 
 **Criterio de salida:** una partida puede avanzar, frenar, obedecer señales, esperar y pasar con
 seguridad al tren de carga, y recuperarse tras un descarrilamiento. El riesgo de curvas jugables queda

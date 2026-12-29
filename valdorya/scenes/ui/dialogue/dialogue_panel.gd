@@ -125,20 +125,24 @@ func select_option(option_index: int) -> void:
 	if option_index < 0 or option_index >= _current_line.options.size():
 		return
 	var option: PrototypeDialogueOption = _current_line.options[option_index]
+	var dialogue: PrototypeDialogue = _dialogue
+	var line_id: StringName = _current_line.id
 	option_selected.emit(
-		_dialogue.dialogue_id,
-		_current_line.id,
+		dialogue.dialogue_id,
+		line_id,
 		option_index,
 		option.action_id
 	)
+	if not _is_open or _dialogue != dialogue:
+		return
 	if option.next_id.is_empty():
 		close_dialogue()
 		return
-	var next_line: PrototypeDialogueLine = _dialogue.get_line(option.next_id)
+	var next_line: PrototypeDialogueLine = dialogue.get_line(option.next_id)
 	if next_line == null:
 		push_error(
 			"Dialogue '%s' option points to missing line '%s'."
-			% [String(_dialogue.dialogue_id), String(option.next_id)]
+			% [String(dialogue.dialogue_id), String(option.next_id)]
 		)
 		close_dialogue()
 		return
@@ -197,8 +201,11 @@ func _show_line(line: PrototypeDialogueLine) -> void:
 		_option_buttons.append(button)
 	_wire_focus_neighbors()
 	var option_count: int = line.options.size()
-	var option_hint: String = "1" if option_count == 1 else "1–%d" % option_count
-	hint_label.text = "%s o clic  ·  Esc cerrar" % option_hint
+	if option_count == 0:
+		hint_label.text = "Esc cerrar"
+	else:
+		var option_hint: String = "1" if option_count == 1 else "1–%d" % option_count
+		hint_label.text = "%s o clic  ·  Esc cerrar" % option_hint
 	if not _option_buttons.is_empty():
 		call_deferred(&"_focus_first_option")
 

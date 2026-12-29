@@ -106,6 +106,8 @@ func refresh() -> void:
 		var brake_prompt: String = "Aplicar freno de emergencia"
 		if brake_engaged:
 			brake_prompt = "Quitar freno de emergencia"
+		elif train_motion.is_derailed():
+			brake_prompt = "Descarrilado"
 		prompt_text = brake_prompt
 		status_label.text = (
 			"FRENO\nAPLICADO" if brake_engaged else "FRENO\nLIBRE"
@@ -129,7 +131,9 @@ func interact(_interactor: Node3D) -> void:
 
 ## Starts click-dragging the throttle lever with vertical mouse motion.
 func begin_drag() -> bool:
-	if mode != MODE_THROTTLE or not is_instance_valid(train_motion):
+	if not is_instance_valid(train_motion):
+		return false
+	if mode != MODE_THROTTLE or not train_motion.can_adjust_lever_speed():
 		return false
 	_is_dragging = true
 	refresh()

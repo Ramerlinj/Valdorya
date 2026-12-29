@@ -715,6 +715,7 @@ side = 1
 doors = NodePath("../TrainDoors")
 
 [node name="TracksideMarkers" type="Node3D" parent="."]
+position = Vector3(0, -0.55, 0)
 
 [node name="LeftMarker01" type="MeshInstance3D" parent="TracksideMarkers"]
 position = Vector3(-3.2, 1.3, -8)
@@ -777,7 +778,7 @@ mesh = SubResource("BoxMesh_trackside_marker")
 material_override = SubResource("Material_trackside_marker")
 
 [node name="SpeedLimitSign" type="Node3D" parent="."]
-position = Vector3(-3.2, 0, -260)
+position = Vector3(-3.2, -0.55, -260)
 
 [node name="Post" type="MeshInstance3D" parent="SpeedLimitSign"]
 position = Vector3(0, 1.2, 0)
@@ -864,10 +865,10 @@ start_route_distance = 800.0
 end_route_distance = 824.0
 
 [node name="PassingSiding" type="Node3D" parent="."]
-position = Vector3(5, 0, -550)
+position = Vector3(5, -0.65, -550)
 
 [node name="BallastBed" type="MeshInstance3D" parent="PassingSiding"]
-position = Vector3(0, -0.08, 0)
+position = Vector3(0, -0.02, 0)
 mesh = SubResource("BoxMesh_passing_siding_bed")
 material_override = SubResource("Material_passing_siding_bed")
 
