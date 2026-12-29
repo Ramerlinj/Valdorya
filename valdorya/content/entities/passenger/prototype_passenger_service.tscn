@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://content/entities/passenger/prototype_passenger_service.gd" id="1_service_script"]
+[ext_resource type="PackedScene" path="res://content/entities/passenger/prototype_passenger.tscn" id="2_passenger"]
+
+[node name="StationPassengers" type="Node3D"]
+script = ExtResource("1_service_script")
+station_name = "Pinoazul"
+
+[node name="Nora" parent="." instance=ExtResource("2_passenger")]
+display_name = "Nora"
+body_color = Color(0.52, 0.27, 0.24, 1)
+starts_on_board = true
+alights_at_station = true
+platform_spot = Vector3(-3.5, 0, -1.6)
+wagon_spot = Vector3(0.55, 0, -2.2)
+alight_delay = 0.0
+
+[node name="Elena" parent="." instance=ExtResource("2_passenger")]
+display_name = "Elena"
+body_color = Color(0.24, 0.42, 0.52, 1)
+boards_at_station = true
+platform_spot = Vector3(-3.7, 0, 0.2)
+wagon_spot = Vector3(-0.55, 0, 2.7)
+board_delay = 0.9
+
+[node name="Tomas" parent="." instance=ExtResource("2_passenger")]
+display_name = "Tomás"
+body_color = Color(0.3, 0.46, 0.3, 1)
+boards_at_station = true
+platform_spot = Vector3(-4.4, 0, 2.1)
+wagon_spot = Vector3(0.5, 0, 3.0)
+board_delay = 1.9

@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://cc84cu1mo2msx" path="res://content/machines/prototype_train/prototype_train_damageable_component.gd" id="6_damageable_component"]
 [ext_resource type="Script" uid="uid://c7hkeiprealv5" path="res://content/machines/prototype_train/prototype_checkpoint_recovery.gd" id="7_checkpoint_recovery"]
 [ext_resource type="PackedScene" uid="uid://cihvj3by463m2" path="res://content/machines/train_doors/train_doors.tscn" id="8_train_doors"]
+[ext_resource type="PackedScene" path="res://content/entities/passenger/prototype_passenger_service.tscn" id="9_passenger_service"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -914,6 +915,11 @@ pixel_size = 0.0045
 position = Vector3(-5.9, 0.42, 7)
 mesh = SubResource("BoxMesh_platform_bench")
 material_override = SubResource("Material_platform_post")
+
+[node name="StationPassengers" parent="." instance=ExtResource("9_passenger_service") node_paths=PackedStringArray("train_motion", "train_doors", "station_platform")]
+train_motion = NodePath("../WagonBody")
+train_doors = NodePath("../WagonBody/TrainDoors")
+station_platform = NodePath("../StationPlatform")
 
 [node name="DamageableCoupling" type="Node" parent="WagonBody"]
 script = ExtResource("6_damageable_component")

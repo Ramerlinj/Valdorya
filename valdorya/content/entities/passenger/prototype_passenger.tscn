@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://content/entities/passenger/prototype_passenger.gd" id="1_passenger_script"]
+
+[node name="PrototypePassenger" type="Node3D"]
+script = ExtResource("1_passenger_script")

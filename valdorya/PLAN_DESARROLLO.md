@@ -288,7 +288,7 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
 - [x] Permitir que cualquier tripulante opere la palanca central.
 - [x] Permitir abrir puertas durante el viaje; añadir viento, sonido y movimiento de cortinas y
   papeles, sin expulsar a pasajeros o jugadores.
-- [ ] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
+- [x] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
 - [ ] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
 - [ ] Crear a Lía, aprendiz de correo, y la entrega recurrente.
 - [ ] Crear a la campanera de Pinoazul como vieja amiga de Mara.
@@ -313,9 +313,24 @@ muestra `SALIDA BLOQUEADA` junto al paso pendiente y, fuera de esa secuencia, el
 Los dos WAV nuevos son mono a
 22,05 kHz generados para el prototipo (picos de −18 dBFS para el viento y −14 dBFS para la puerta);
 su volumen y encaje artístico siguen pendientes de escucha manual, igual que el audio de señales del
-Hito 3. Las puertas todavía no se sincronizan por red (multijugador sigue pospuesto) y los pasajeros,
-Lía, la campanera y el farol quedan para los siguientes incrementos. Capturas de control en
+Hito 3. Las puertas todavía no se sincronizan por red (multijugador sigue pospuesto) y Lía, la
+campanera y el farol quedan para los siguientes incrementos. Capturas de control en
 `/tmp/opencode/station_doors_interior.png` y `/tmp/opencode/station_doors_platform.png`.
+
+**Progreso (segundo incremento):** `StationPassengers` en la escena principal instancia
+`PrototypePassengerService` con tres pasajeros de blockout: Nora viaja a bordo y baja en Pinoazul,
+mientras Elena y Tomás esperan en el andén y suben al abrirse las puertas. Cada pasajero
+(`PrototypePassenger`) modela espera, embarque, a bordo, desembarque y estancia en el andén; la
+secuencia solo empieza con el tren detenido en su estación, el servicio de puertas activo y el
+hueco practicable (puertas abiertas al menos al 50%), y los traslados recorren los puntos del andén,
+el umbral y el interior con retardo escalonado, balanceo de caminata y seguimiento del vagón. Si las
+puertas se cierran a mitad de un traslado, el pasajero vuelve a su lado de origen por debajo del 50%
+de progreso o completa el cruce por encima de ese umbral; la restauración de checkpoint reinicia
+estados, posiciones y contadores. La prueba `test_station_passengers.gd` cubre viaje, apertura,
+interrupción, reapertura, embarque/desembarque, salida y checkpoint; capturas de control en
+`/tmp/opencode/station_passengers_waiting.png`, `/tmp/opencode/station_passengers_boarding.png` y
+`/tmp/opencode/station_passengers_interior.png`. Los pasajeros aún no tienen colisión entre sí ni
+diálogo, y la calibración auditiva manual sigue pendiente.
 
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
 con Lía y termina la primera entrega.
