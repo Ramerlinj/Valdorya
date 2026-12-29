@@ -313,9 +313,9 @@ explícitamente fuera del Hito 3 y se abordará en el Hito 7.
   papeles, sin expulsar a pasajeros o jugadores.
 - [x] Crear pasajeros que suban y bajen al detenerse y abrir las puertas.
 - [x] Añadir interacción de diálogo breve con opciones, disponible para cualquier rol.
-- [ ] Crear a Lía, aprendiz de correo, y la entrega recurrente.
-- [ ] Crear a la campanera de Pinoazul como vieja amiga de Mara.
-- [ ] Añadir respuesta de la campana y reactivación del primer farol.
+- [x] Crear a Lía, aprendiz de correo, y la entrega recurrente.
+- [x] Crear a la campanera de Pinoazul como vieja amiga de Mara.
+- [x] Añadir respuesta de la campana y reactivación del primer farol.
 
 **Progreso (primer incremento):** hay un andén de blockout de 28 m en Pinoazul, en el lado izquierdo
 del vagón (`x` de −6,5 a −1,8 m en la escena), con superficie a `y=0`, borde amarillo, banco y cartel
@@ -408,8 +408,23 @@ estación, el corredor rebajado y el salto; capturas de control en
 `/tmp/opencode/cab_brake_prompt.png`, `/tmp/opencode/right_door_open.png` y
 `/tmp/opencode/corridor_rails_walkway.png`.
 
+**Progreso (sexto incremento):** Lía viaja a bordo como aprendiz de correo y baja en Pinoazul con
+su bolsa; Inés, la campanera, espera en el andén junto a la campana y el primer farol. El servicio
+`PrototypeFirstDeliveryService` coordina la primera entrega: Lía e Inés tienen diálogos propios
+antes y después de la entrega, y al elegir entregar la carta de Mara desde el diálogo de Inés la
+campana deja de estar muda (suena un tañido provisional, se balancea y permite volver a tocarla con
+`E`) y el farol se enciende con luz cálida y rótulo `FAROL ENCENDIDO`. Si la entrega se pide antes
+de que Lía termine de bajar, queda pendiente y se resuelve al llegar al andén; la restauración de
+checkpoint devuelve campana, farol, entrega y diálogos a su estado inicial manteniendo el contador
+de entregas de la sesión. Las pruebas de `valdorya/tests/test_first_delivery.gd` cubren viaje,
+diálogos, entrega, campana, farol y checkpoint; capturas de control en
+`/tmp/opencode/delivery_platform_before.png`, `/tmp/opencode/delivery_ines_dialogue.png`,
+`/tmp/opencode/delivery_ines_thanks.png` y `/tmp/opencode/delivery_platform_after.png`. El sonido
+de la campana es provisional y queda pendiente de calibración auditiva manual.
+
 **Criterio de salida:** la tripulación completa una parada, deja bajar/subir pasajeros, conversa
-con Lía y termina la primera entrega.
+con Lía y termina la primera entrega. **Cumplido en el blockout actual** con la entrega de la carta
+de Mara a Inés, la respuesta de la campana y el encendido del primer farol.
 
 ### Hito 5 — Misiones, dinero y tiendas
 

@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://content/objects/lever/prototype_cab_lever.tscn" id="10_cab_lever"]
 [ext_resource type="PackedScene" path="res://content/machines/train_doors/prototype_cab_door_switch.tscn" id="11_cab_door_switch"]
 [ext_resource type="Script" path="res://content/world/prototype_track_corridor.gd" id="12_track_corridor"]
+[ext_resource type="PackedScene" path="res://content/objects/station_bell/prototype_station_bell.tscn" id="13_station_bell"]
+[ext_resource type="PackedScene" path="res://content/objects/first_lantern/prototype_first_lantern.tscn" id="14_first_lantern"]
+[ext_resource type="Script" path="res://content/entities/delivery/prototype_first_delivery_service.gd" id="15_delivery_service"]
+[ext_resource type="PackedScene" path="res://content/entities/passenger/prototype_passenger.tscn" id="16_passenger"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(3.6, 0.2, 14)
@@ -959,6 +963,28 @@ material_override = SubResource("Material_platform_post")
 train_motion = NodePath("../WagonBody")
 train_doors = NodePath("../WagonBody/TrainDoors")
 station_platform = NodePath("../StationPlatform")
+
+[node name="Ines" parent="StationPlatform" instance=ExtResource("16_passenger")]
+position = Vector3(-5.35, 0, 3.75)
+rotation = Vector3(0, -0.3, 0)
+display_name = "Inés"
+dialogue_id = &"ines_waiting"
+body_color = Color(0.42, 0.3, 0.5, 1)
+
+[node name="StationBell" parent="StationPlatform" instance=ExtResource("13_station_bell")]
+position = Vector3(-5.95, 0, 5.25)
+
+[node name="FirstLantern" parent="StationPlatform" instance=ExtResource("14_first_lantern")]
+position = Vector3(-2.65, 0, 5.35)
+
+[node name="FirstDelivery" type="Node3D" parent="." node_paths=PackedStringArray("player", "train_motion", "passenger_service", "ines", "bell", "lantern")]
+script = ExtResource("15_delivery_service")
+player = NodePath("../Player")
+train_motion = NodePath("../WagonBody")
+passenger_service = NodePath("../StationPassengers")
+ines = NodePath("../StationPlatform/Ines")
+bell = NodePath("../StationPlatform/StationBell")
+lantern = NodePath("../StationPlatform/FirstLantern")
 
 [node name="DamageableCoupling" type="Node" parent="WagonBody"]
 script = ExtResource("6_damageable_component")

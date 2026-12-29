@@ -1,0 +1,97 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://content/objects/station_bell/prototype_station_bell.gd" id="1_bell_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bell_interaction"]
+size = Vector3(1.25, 1.9, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bell_post"]
+size = Vector3(0.14, 2.55, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bell_beam"]
+size = Vector3(1.25, 0.14, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bell"]
+top_radius = 0.16
+bottom_radius = 0.34
+height = 0.5
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_bell_clapper"]
+radius = 0.075
+height = 0.15
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Material_bell_wood"]
+albedo_color = Color(0.25, 0.17, 0.1, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Material_bell_bronze"]
+albedo_color = Color(0.78, 0.55, 0.2, 1)
+metallic = 0.65
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Material_bell_clapper"]
+albedo_color = Color(0.17, 0.16, 0.15, 1)
+metallic = 0.5
+roughness = 0.5
+
+[node name="StationBell" type="StaticBody3D" node_paths=PackedStringArray("bell_pivot", "status_label", "audio_player")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_bell_script")
+bell_pivot = NodePath("BellPivot")
+status_label = NodePath("StatusLabel")
+audio_player = NodePath("BellAudioPlayer")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.75, 0)
+shape = SubResource("BoxShape3D_bell_interaction")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.5, 1.275, 0)
+mesh = SubResource("BoxMesh_bell_post")
+material_override = SubResource("Material_bell_wood")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.5, 1.275, 0)
+mesh = SubResource("BoxMesh_bell_post")
+material_override = SubResource("Material_bell_wood")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.5, 0)
+mesh = SubResource("BoxMesh_bell_beam")
+material_override = SubResource("Material_bell_wood")
+
+[node name="BellPivot" type="Node3D" parent="."]
+position = Vector3(0, 2.42, 0)
+
+[node name="Bell" type="MeshInstance3D" parent="BellPivot"]
+position = Vector3(0, -0.27, 0)
+mesh = SubResource("CylinderMesh_bell")
+material_override = SubResource("Material_bell_bronze")
+
+[node name="Clapper" type="MeshInstance3D" parent="BellPivot"]
+position = Vector3(0, -0.58, 0)
+mesh = SubResource("SphereMesh_bell_clapper")
+material_override = SubResource("Material_bell_clapper")
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.95, 0)
+billboard = 1
+text = "CAMPANA MUDA"
+modulate = Color(0.64, 0.62, 0.58, 1)
+outline_size = 5
+outline_modulate = Color(0.04, 0.04, 0.04, 1)
+font_size = 26
+pixel_size = 0.0035
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BellAudioPlayer" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 2.3, 0)
+volume_db = -2.0
+unit_size = 12.0
+max_distance = 45.0
+max_polyphony = 1

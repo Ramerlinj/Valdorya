@@ -43,6 +43,14 @@ func _configure_dialogue_speaker() -> void:
 	speaker.configure(dialogue_id, display_name)
 
 
+## Changes the active dialogue graph used by this passenger's speaker.
+func set_dialogue_id(new_dialogue_id: StringName) -> void:
+	if dialogue_id == new_dialogue_id:
+		return
+	dialogue_id = new_dialogue_id
+	_configure_dialogue_speaker()
+
+
 func _build_visual() -> void:
 	if is_instance_valid(_visual_root):
 		return

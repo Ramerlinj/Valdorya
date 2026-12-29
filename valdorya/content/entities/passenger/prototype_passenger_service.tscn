@@ -7,6 +7,17 @@
 script = ExtResource("1_service_script")
 station_name = "Pinoazul"
 
+[node name="Lia" parent="." instance=ExtResource("2_passenger")]
+display_name = "Lía"
+dialogue_id = &"lia_onboard"
+body_color = Color(0.72, 0.56, 0.24, 1)
+starts_on_board = true
+boards_at_station = false
+alights_at_station = true
+platform_spot = Vector3(-3.45, 0, 3.25)
+wagon_spot = Vector3(-0.55, 0, -0.7)
+alight_delay = 0.3
+
 [node name="Nora" parent="." instance=ExtResource("2_passenger")]
 display_name = "Nora"
 dialogue_id = &"nora"

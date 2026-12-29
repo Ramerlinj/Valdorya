@@ -1,0 +1,80 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://content/objects/first_lantern/prototype_first_lantern.gd" id="1_lantern_script"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lantern_post"]
+size = Vector3(0.16, 2.6, 0.16)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lantern_post"]
+top_radius = 0.045
+bottom_radius = 0.075
+height = 2.5
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_base"]
+size = Vector3(0.32, 0.12, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lantern_cap"]
+size = Vector3(0.42, 0.1, 0.42)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lantern_glass"]
+radius = 0.19
+height = 0.38
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_lantern_metal"]
+albedo_color = Color(0.15, 0.14, 0.13, 1)
+metallic = 0.55
+roughness = 0.5
+
+[node name="FirstLantern" type="Node3D" node_paths=PackedStringArray("glass_mesh", "lantern_light", "status_label")]
+script = ExtResource("1_lantern_script")
+glass_mesh = NodePath("Glass")
+lantern_light = NodePath("LanternLight")
+status_label = NodePath("StatusLabel")
+
+[node name="PostCollision" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PostCollision"]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("BoxShape3D_lantern_post")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("BoxMesh_lantern_base")
+material_override = SubResource("Material_lantern_metal")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("CylinderMesh_lantern_post")
+material_override = SubResource("Material_lantern_metal")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.76, 0)
+mesh = SubResource("BoxMesh_lantern_cap")
+material_override = SubResource("Material_lantern_metal")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.55, 0)
+mesh = SubResource("SphereMesh_lantern_glass")
+
+[node name="LanternLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.55, 0)
+visible = false
+light_color = Color(1, 0.74, 0.36, 1)
+light_energy = 0.0
+omni_range = 9.0
+shadow_enabled = false
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.95, 0)
+billboard = 1
+text = "FAROL APAGADO"
+modulate = Color(0.66, 0.64, 0.6, 1)
+outline_size = 5
+outline_modulate = Color(0.04, 0.04, 0.04, 1)
+font_size = 26
+pixel_size = 0.0035
+horizontal_alignment = 1
+vertical_alignment = 1
